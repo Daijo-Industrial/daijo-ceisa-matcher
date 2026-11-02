@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """
 server.py
-Web Application Server untuk Rekonsiliasi CEISA vs IT Inventory.
-Bersih, tanpa icon berlebih, tanpa nested scroll box, dan tanpa file bawaan (user upload).
-Zero External Dependencies (Standard Python 3).
+Web server aplikasi rekonsiliasi dokumen pabean CEISA vs IT Inventory.
 """
 
 import os
@@ -546,10 +544,9 @@ HTML_PAGE = """<!DOCTYPE html>
   <!-- Header -->
   <header>
     <div class="header-title">
-      <h1>Rekonsiliasi CEISA vs IT Inventory</h1>
-      <p>Pemeriksaan Keselarasan Dokumen Pabean Bea Cukai PT. Daijo Industrial</p>
+      <h1>daijo-ceisa-matcher</h1>
+      <p>Rekonsiliasi Dokumen Pabean CEISA vs IT Inventory</p>
     </div>
-    <div class="header-tag">Data Acuan: Dokumen Resmi CEISA</div>
   </header>
 
   <main>
@@ -557,27 +554,16 @@ HTML_PAGE = """<!DOCTYPE html>
          VIEW 1: UPLOAD SCREEN
          ======================================================== -->
     <div id="uploadView" class="card">
-      <div class="card-title">Unggah File untuk Rekonsiliasi</div>
-      <div class="card-subtitle">
-        Pilih file CEISA sebagai data acuan resmi, dan file IT Inventory sebagai data internal yang akan diperiksa.
-      </div>
+      <div class="card-title">Unggah File</div>
+      <div class="card-subtitle">Pilih file CEISA dan file IT Inventory untuk rekonsiliasi.</div>
 
       <div class="upload-container">
         <!-- Zone 1: CEISA -->
         <div class="dropzone" id="dzCeisa">
           <div>
             <div class="dropzone-header">
-              <div class="dropzone-title">1. File CEISA Bea Cukai</div>
-              <div class="dropzone-desc">Format file Excel (.xlsx) resmi unduhan CEISA 4.0.</div>
-            </div>
-            <div class="spec-box">
-              <strong>Jenis dokumen yang didukung:</strong>
-              <ul>
-                <li>BC 4.0 (Pemasukan dari Lokal / TLDDP)</li>
-                <li>BC 4.1 (Pengeluaran ke Lokal / TLDDP)</li>
-                <li>BC 2.7 (Mutasi Antar Kawasan Berikat)</li>
-                <li><em>Dapat memilih beberapa file sekaligus</em></li>
-              </ul>
+              <div class="dropzone-title">File CEISA (.xlsx)</div>
+              <div class="dropzone-desc">BC 4.0, BC 4.1, BC 2.7</div>
             </div>
           </div>
           <div>
@@ -593,16 +579,8 @@ HTML_PAGE = """<!DOCTYPE html>
         <div class="dropzone" id="dzIt">
           <div>
             <div class="dropzone-header">
-              <div class="dropzone-title">2. File IT Inventory Internal</div>
-              <div class="dropzone-desc">Buku catatan mutasi barang internal perusahaan.</div>
-            </div>
-            <div class="spec-box">
-              <strong>File laporan yang dibutuhkan:</strong>
-              <ul>
-                <li>Laporan Pemasukan Barang (file <code>masuk...xls</code>)</li>
-                <li>Laporan Pengeluaran Barang (file <code>keluar...xls</code>)</li>
-                <li><em>Format Excel .xls atau .xlsx</em></li>
-              </ul>
+              <div class="dropzone-title">File IT Inventory (.xls / .xlsx)</div>
+              <div class="dropzone-desc">Laporan Pemasukan & Pengeluaran</div>
             </div>
           </div>
           <div>
@@ -812,7 +790,7 @@ HTML_PAGE = """<!DOCTYPE html>
   </div>
 
   <footer>
-    Rekonsiliasi Dokumen Pabean &bull; PT. Daijo Industrial &bull; Format CEISA 4.0 Bea Cukai
+    daijo-ceisa-matcher
   </footer>
 
   <script>

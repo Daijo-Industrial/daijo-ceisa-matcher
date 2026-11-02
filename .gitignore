@@ -25,6 +25,5 @@ venv/
 env/
 .env
 
-# (Opsional) Uncomment baris di bawah jika tidak ingin menyertakan file data Excel ke GitHub:
 *.xlsx
 *.xls

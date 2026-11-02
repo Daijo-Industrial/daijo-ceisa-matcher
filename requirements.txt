@@ -1,3 +1,0 @@
-# Zero External Dependencies
-# Proyek ini berjalan murni menggunakan pustaka standar Python 3 (Python 3.8+).
-# Tidak memerlukan instalasi pip (seperti pandas, openpyxl, atau xlrd).

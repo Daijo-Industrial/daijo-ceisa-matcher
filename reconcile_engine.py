@@ -1010,19 +1010,18 @@ def export_reconciliation_xlsx(results, output_path):
     return output_path
 
 if __name__ == "__main__":
-    ceisa = [
-        ("CEISA27_11-10-2026 - 17-10-2026.xlsx", "BC 2.7"),
-        ("CEISA40_11-10-2026 - 17-10-2026.xlsx", "BC 4.0"),
-        ("CEISA41_11-10-2026 - 17-10-2026.xlsx", "BC 4.1"),
-    ]
-    it_files = [
-        ("masuk oct11-17.xls", False),
-        ("keluar oct11-17.xls", True),
-    ]
-    print("Testing reconciliation engine...")
+    files = [f for f in os.listdir(".") if f.endswith((".xlsx", ".xls")) and not f.startswith("Hasil_Rekonsiliasi")]
+    ceisa = [f for f in files if "ceisa" in f.lower()]
+    it_files = [f for f in files if "masuk" in f.lower() or "keluar" in f.lower()]
+
+    if not ceisa or not it_files:
+        print("Penggunaan: python3 reconcile_engine.py")
+        print("Pastikan terdapat file CEISA (.xlsx) dan file IT Inventory (.xls/.xlsx) di folder ini.")
+        sys.exit(1)
+
     res = run_reconciliation(ceisa, it_files)
-    print("Summary:")
-    for k, v in res["summary"].items():
-        print(f"  {k}: {v}")
     export_reconciliation_xlsx(res, "Hasil_Rekonsiliasi.xlsx")
-    print("Exported to Hasil_Rekonsiliasi.xlsx successfully!")
+    s = res["summary"]
+    print(f"Rekonsiliasi selesai: {s['matched_docs_count']} dokumen cocok dari {s['total_ceisa_docs']} dokumen CEISA ({s['accuracy_rate']}%).")
+    print(f"Perlu ditambah: {s['perlu_ditambah_docs_count']} dokumen | Selisih item: {s['perlu_diperbaiki_items_count']}")
+    print("Hasil diekspor ke Hasil_Rekonsiliasi.xlsx")
