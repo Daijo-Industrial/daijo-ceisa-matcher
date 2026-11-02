@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Output Rekonsiliasi
+Hasil_Rekonsiliasi*.xlsx
+*.log
+
+# Windows Alternate Data Stream (ADS) & OS Clutter
+*Zone.Identifier
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Virtual Environments (jika ada)
+venv/
+.venv/
+env/
+.env
+
+# (Opsional) Uncomment baris di bawah jika tidak ingin menyertakan file data Excel ke GitHub:
+*.xlsx
+*.xls
