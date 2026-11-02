@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+venv
+env
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.xlsx
+*.xls
+Hasil_Rekonsiliasi*
+.vscode
+.idea
+*.log
