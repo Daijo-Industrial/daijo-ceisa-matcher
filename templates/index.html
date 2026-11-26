@@ -188,6 +188,136 @@
       pointer-events: none;
     }
 
+    /* ========================================================
+       VIEW 0: WELCOME / PANDUAN SCREEN
+       ======================================================== */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 800px) {
+      .welcome-grid { grid-template-columns: 1fr; }
+    }
+    .guide-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      background: #f8fafc;
+    }
+    .guide-box h3 {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.35rem;
+    }
+    .guide-box p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .scope-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-top: 0.45rem;
+    }
+    .scope-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .attention-box {
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+    .attention-box h3 {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 0.4rem;
+    }
+    .attention-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      list-style: none;
+    }
+    @media (max-width: 800px) {
+      .attention-list { grid-template-columns: 1fr; }
+    }
+    .attention-list li {
+      font-size: 0.75rem;
+      color: #78350f;
+      line-height: 1.45;
+    }
+    .attention-list strong {
+      display: block;
+      color: #92400e;
+      margin-bottom: 0.1rem;
+    }
+    .expect-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 800px) {
+      .expect-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .expect-tile {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      background: #ffffff;
+    }
+    .expect-tile-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.2rem;
+    }
+    .expect-tile-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .guide-details {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .guide-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+      user-select: none;
+    }
+    .guide-details-body {
+      margin-top: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+    .welcome-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
     .upload-container {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -570,13 +700,105 @@
       <h1>daijo-ceisa-matcher</h1>
       <p>Rekonsiliasi Dokumen Pabean CEISA vs IT Inventory</p>
     </div>
+    <div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnGuide" style="display: none;" onclick="openGuide()">
+        Panduan / Guide
+      </button>
+    </div>
   </header>
 
   <main>
     <!-- ========================================================
+         VIEW 0: WELCOME / PANDUAN SCREEN
+         ======================================================== -->
+    <div id="welcomeView" class="card">
+      <div class="card-title">Selamat Datang &bull; Reconciliation Guide</div>
+      <div class="card-subtitle">
+        Bandingkan dokumen resmi <strong>CEISA 4.0</strong> (<em>Ground Truth</em>, <code>.xlsx</code>) dengan laporan <strong>IT Inventory</strong> (<code>.xls</code>).
+      </div>
+
+      <div class="welcome-grid">
+        <div class="guide-box">
+          <h3>Mode Masuk (<em>Inbound</em>)</h3>
+          <p>IT Inventory Pemasukan (<code>.xls</code>) vs CEISA (<code>.xlsx</code>):</p>
+          <div class="scope-badges">
+            <span class="scope-pill">BC 4.0</span>
+            <span class="scope-pill">BC 2.7</span>
+            <span class="scope-pill">BC 2.3</span>
+          </div>
+        </div>
+
+        <div class="guide-box">
+          <h3>Mode Keluar (<em>Outbound</em>)</h3>
+          <p>IT Inventory Pengeluaran (<code>.xls</code>) vs CEISA (<code>.xlsx</code>):</p>
+          <div class="scope-badges">
+            <span class="scope-pill">BC 4.1</span>
+            <span class="scope-pill">BC 3.0</span>
+            <span class="scope-pill">BC 2.7</span>
+            <span class="scope-pill">BC 2.5</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="attention-box">
+        <h3>Perhatian Sebelum Upload / Before You Upload</h3>
+        <ul class="attention-list">
+          <li>
+            <strong>1. Same Period Range</strong>
+            Rentang tanggal file CEISA &amp; IT Inventory harus sama agar selisih periode tidak terbaca kurang input.
+          </li>
+          <li>
+            <strong>2. Pisahkan Masuk &amp; Keluar</strong>
+            Pilih satu mode dulu; jangan mencampur dokumen Masuk &amp; Keluar dalam satu kali upload.
+          </li>
+          <li>
+            <strong>3. Multi-File Mingguan OK</strong>
+            Gabungkan beberapa <code>.xlsx</code> CEISA vs 1 <code>.xls</code> IT Inventory (maks. <code>100 MB</code>).
+          </li>
+        </ul>
+      </div>
+
+      <div class="step-label">Hasil yang Ditampilkan / What You'll See</div>
+      <div class="expect-grid">
+        <div class="expect-tile">
+          <div class="expect-tile-title">Belum Dicatat</div>
+          <div class="expect-tile-desc">Ada di CEISA, belum diinput di IT Inventory.</div>
+        </div>
+        <div class="expect-tile">
+          <div class="expect-tile-title">Selisih Item</div>
+          <div class="expect-tile-desc">Beda <em>Qty</em>, <em>Nilai</em>, atau <em>Satuan</em> barang.</div>
+        </div>
+        <div class="expect-tile">
+          <div class="expect-tile-title">Menunggu CEISA</div>
+          <div class="expect-tile-desc">Jenis BC di IT Inv belum diunggah pembandingnya.</div>
+        </div>
+        <div class="expect-tile">
+          <div class="expect-tile-title">Export Excel (.xlsx)</div>
+          <div class="expect-tile-desc">Laporan lengkap 5 sheet siap unduh.</div>
+        </div>
+      </div>
+
+      <details class="guide-details">
+        <summary>Detail aturan pencocokan &amp; format file (<em>Matching Rules</em>)</summary>
+        <div class="guide-details-body">
+          Pencocokan meliputi <strong>Nomor Daftar</strong>, <strong>Kode Barang &amp; Satuan</strong>, <strong>Quantity</strong> (toleransi <code>0.0001</code>), dan <strong>Nilai</strong> (toleransi <code>100</code>). File CEISA wajib memiliki sheet <code>HEADER</code>, <code>BARANG</code>, dan <code>ENTITAS</code>. Hasil ekspor berisi sheet <code>Ringkasan</code>, <code>Perlu_Ditambah</code>, <code>Selisih_Item_Qty_Nilai</code>, <code>Menunggu_File_CEISA</code>, dan <code>Dokumen_IT_Tidak_Ada_CEISA</code>.
+        </div>
+      </details>
+
+      <div class="welcome-footer">
+        <button type="button" class="btn btn-secondary" id="btnBackToResults" style="display: none;" onclick="backToResults()">
+          &larr; Kembali ke Hasil
+        </button>
+        <button type="button" class="btn btn-primary" onclick="startFromWelcome()">
+          Mulai Rekonsiliasi &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================
          VIEW 1: UPLOAD SCREEN
          ======================================================== -->
-    <div id="uploadView" class="card">
+    <div id="uploadView" class="card" style="display: none;">
       <div class="card-title">Rekonsiliasi Dokumen</div>
       <div class="card-subtitle">Pilih jenis IT Inventory terlebih dahulu, lalu unggah file CEISA dan IT Inventory pada periode yang sama.</div>
 
@@ -834,6 +1056,37 @@
     let ceisaFiles = [];
     let itFiles = [];
     let reconResult = null;
+    let currentView = 'welcome';
+    let lastNonWelcomeView = 'upload';
+
+    function switchView(view) {
+      if (currentView !== 'welcome') {
+        lastNonWelcomeView = currentView;
+      }
+      currentView = view;
+      document.getElementById('welcomeView').style.display = (view === 'welcome') ? 'block' : 'none';
+      document.getElementById('uploadView').style.display = (view === 'upload') ? 'block' : 'none';
+      document.getElementById('resultsView').style.display = (view === 'results') ? 'block' : 'none';
+      document.getElementById('btnGuide').style.display = (view === 'welcome') ? 'none' : 'inline-flex';
+      document.getElementById('btnBackToResults').style.display =
+        (view === 'welcome' && reconResult && lastNonWelcomeView === 'results') ? 'inline-flex' : 'none';
+    }
+
+    function openGuide() {
+      switchView('welcome');
+    }
+
+    function startFromWelcome() {
+      switchView('upload');
+    }
+
+    function backToResults() {
+      if (reconResult) {
+        switchView('results');
+      } else {
+        switchView('upload');
+      }
+    }
 
     function selectDirection(dir) {
       selectedDirection = dir;
@@ -976,8 +1229,7 @@
     }
 
     function showResults(data) {
-      document.getElementById('uploadView').style.display = 'none';
-      document.getElementById('resultsView').style.display = 'block';
+      switchView('results');
 
       const s = data.summary;
       const modeText = s.direction && s.direction !== 'AUTO' ? `Mode: ${s.direction} • ` : '';
@@ -992,8 +1244,7 @@
     }
 
     function backToUpload() {
-      document.getElementById('resultsView').style.display = 'none';
-      document.getElementById('uploadView').style.display = 'block';
+      switchView('upload');
     }
 
     function setTab(tabName) {
