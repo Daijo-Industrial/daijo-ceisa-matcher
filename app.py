@@ -41,14 +41,33 @@ app.config["MAX_CONTENT_LENGTH"] = max_mb * 1024 * 1024
 JOBS_DIR = os.environ.get("JOBS_DIR", os.path.join(tempfile.gettempdir(), "daijo_reconcile_jobs"))
 os.makedirs(JOBS_DIR, exist_ok=True)
 
-ALLOWED_EXTENSIONS = {".xlsx", ".xls"}
+CEISA_EXTENSIONS = {".xlsx"}
+IT_EXTENSIONS = {".xls"}
 UUID_PATTERN = re.compile(r"^[a-f0-9]{32}$")
 
 
-def is_allowed_file(filename: str) -> bool:
+def is_allowed_file(filename: str, allowed_extensions: set[str]) -> bool:
     """Validasi ekstensi file yang diizinkan."""
     _, ext = os.path.splitext(filename.lower())
-    return ext in ALLOWED_EXTENSIONS
+    return ext in allowed_extensions
+
+
+def save_uploaded_files(files, prefix: str, allowed_extensions: set[str], upload_dir: str) -> tuple[list[str], list[str]]:
+    """Simpan file upload yang valid dan kumpulkan nama file dengan ekstensi tidak sesuai."""
+    saved_paths = []
+    invalid_names = []
+    for idx, file in enumerate(files):
+        filename = file.filename or ""
+        if not filename:
+            continue
+        if not is_allowed_file(filename, allowed_extensions):
+            invalid_names.append(filename)
+            continue
+        safe_name = f"{prefix}_{idx}_{secure_filename(filename)}"
+        target_path = os.path.join(upload_dir, safe_name)
+        file.save(target_path)
+        saved_paths.append(target_path)
+    return saved_paths, invalid_names
 
 
 def cleanup_old_jobs(max_age_seconds: int = 7200) -> None:
@@ -88,6 +107,10 @@ def upload_and_reconcile():
     """
     cleanup_old_jobs()
 
+    direction = (request.form.get("direction") or "").strip().lower()
+    if direction not in ("masuk", "keluar"):
+        return jsonify({"error": "Harap pilih jenis IT Inventory terlebih dahulu: Masuk atau Keluar."}), 400
+
     ceisa_files = request.files.getlist("ceisa_files")
     it_files = request.files.getlist("it_files")
 
@@ -99,38 +122,32 @@ def upload_and_reconcile():
     upload_dir = os.path.join(job_dir, "uploads")
     os.makedirs(upload_dir, exist_ok=True)
 
-    saved_ceisa = []
-    saved_it = []
-
     try:
-        # Simpan file CEISA
-        for idx, file in enumerate(ceisa_files):
-            filename = file.filename
-            if filename and is_allowed_file(filename):
-                safe_name = f"ceisa_{idx}_{secure_filename(filename)}"
-                target_path = os.path.join(upload_dir, safe_name)
-                file.save(target_path)
-                saved_ceisa.append(target_path)
+        saved_ceisa, invalid_ceisa = save_uploaded_files(ceisa_files, "ceisa", CEISA_EXTENSIONS, upload_dir)
+        saved_it, invalid_it = save_uploaded_files(it_files, "it", IT_EXTENSIONS, upload_dir)
 
-        # Simpan file IT Inventory
-        for idx, file in enumerate(it_files):
-            filename = file.filename
-            if filename and is_allowed_file(filename):
-                safe_name = f"it_{idx}_{secure_filename(filename)}"
-                target_path = os.path.join(upload_dir, safe_name)
-                file.save(target_path)
-                saved_it.append(target_path)
+        if invalid_ceisa:
+            shutil.rmtree(job_dir, ignore_errors=True)
+            return jsonify({
+                "error": f"File CEISA harus berekstensi .xlsx: {', '.join(invalid_ceisa)}"
+            }), 400
+
+        if invalid_it:
+            shutil.rmtree(job_dir, ignore_errors=True)
+            return jsonify({
+                "error": f"File IT Inventory harus berekstensi .xls: {', '.join(invalid_it)}"
+            }), 400
 
         if not saved_ceisa or not saved_it:
             shutil.rmtree(job_dir, ignore_errors=True)
             return jsonify({
-                "error": "File tidak valid. Pastikan Anda mengunggah file berekstensi .xlsx atau .xls."
+                "error": "Harap unggah minimal 1 file CEISA (.xlsx) dan 1 file IT Inventory (.xls)."
             }), 400
 
-        logger.info(f"Menjalankan rekonsiliasi [Job {job_id}]: {len(saved_ceisa)} CEISA, {len(saved_it)} IT files.")
+        logger.info(f"Menjalankan rekonsiliasi [Job {job_id}] ({direction.upper()}): {len(saved_ceisa)} CEISA, {len(saved_it)} IT files.")
 
         # Eksekusi engine rekonsiliasi
-        results = run_reconciliation(saved_ceisa, saved_it)
+        results = run_reconciliation(saved_ceisa, saved_it, direction=direction)
 
         # Pre-generate file ekspor Excel khusus job ini
         export_file_path = os.path.join(job_dir, "Hasil_Rekonsiliasi.xlsx")
@@ -144,6 +161,11 @@ def upload_and_reconcile():
         results["job_id"] = job_id
 
         return jsonify(results), 200
+
+    except ValueError as e:
+        logger.warning(f"Validasi input gagal pada Job {job_id}: {e}")
+        shutil.rmtree(job_dir, ignore_errors=True)
+        return jsonify({"error": str(e)}), 400
 
     except Exception as e:
         logger.error(f"Error pada Job {job_id}: {e}", exc_info=True)

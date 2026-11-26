@@ -8,6 +8,7 @@ Level 3: Nilai / Harga Barang (Rupiah / Valuta)
 """
 
 import os
+import re
 import struct
 import zipfile
 import collections
@@ -15,19 +16,32 @@ import datetime
 import xml.etree.ElementTree as ET
 import xml.sax.saxutils
 
+_INVALID_XML_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def sanitize_xml_text(text: str) -> str:
+    """Remove control characters illegal in XML 1.0."""
+    return _INVALID_XML_CHARS_RE.sub("", text)
+
+MASUK_CEISA_TYPES = {"BC 4.0", "BC 2.7", "BC 2.3"}
+KELUAR_CEISA_TYPES = {"BC 4.1", "BC 3.0", "BC 2.7", "BC 2.5"}
+
+_DOC_TYPE_PATTERNS = [
+    (re.compile(r"2\.7|(?:^|\D)27(?:\.0)?(?:\D|$)"), "BC 2.7"),
+    (re.compile(r"4\.0|(?:^|\D)40(?:\.0)?(?:\D|$)"), "BC 4.0"),
+    (re.compile(r"4\.1|(?:^|\D)41(?:\.0)?(?:\D|$)"), "BC 4.1"),
+    (re.compile(r"2\.3|(?:^|\D)23(?:\.0)?(?:\D|$)"), "BC 2.3"),
+    (re.compile(r"3\.0|(?:^|\D)30(?:\.0)?(?:\D|$)"), "BC 3.0"),
+    (re.compile(r"2\.5|(?:^|\D)25(?:\.0)?(?:\D|$)"), "BC 2.5"),
+]
+
+
 # Normalisasi Jenis Dokumen
 def normalize_doc_type(raw):
     s = str(raw).strip().upper()
-    if "2.7" in s or "27" in s:
-        return "BC 2.7"
-    if "4.0" in s or "40" in s:
-        return "BC 4.0"
-    if "4.1" in s or "41" in s:
-        return "BC 4.1"
-    if "2.3" in s or "23" in s:
-        return "BC 2.3"
-    if "3.0" in s or "30" in s:
-        return "BC 3.0"
+    for pattern, canonical in _DOC_TYPE_PATTERNS:
+        if pattern.search(s):
+            return canonical
     return s
 
 # Normalisasi Nomor Dokumen (menghilangkan leading zeros agar matching konsisten)
@@ -73,6 +87,8 @@ def format_excel_date(raw):
 def parse_ceisa_file(filepath, default_doc_type=""):
     if not os.path.exists(filepath):
         return {}, []
+    if not zipfile.is_zipfile(filepath):
+        raise ValueError(f"File CEISA '{os.path.basename(filepath)}' bukan file .xlsx yang valid.")
 
     with zipfile.ZipFile(filepath) as z:
         shared_strings = []
@@ -127,7 +143,7 @@ def parse_ceisa_file(filepath, default_doc_type=""):
         entitas_by_aju = {}
         for e in entitas_rows:
             aju = e.get("NOMOR AJU", "").strip()
-            nama_ent = e.get("NAMA", "").strip()
+            nama_ent = (e.get("NAMA") or e.get("NAMA ENTITAS") or "").strip()
             kode_ent = e.get("KODE ENTITAS", "").strip()
             # Prioritaskan kode entitas penerima (3) atau pengirim/pemasok (7 / 8)
             if aju and nama_ent:
@@ -148,7 +164,7 @@ def parse_ceisa_file(filepath, default_doc_type=""):
 
             # Hitung total nilai header
             nilai_total = 0.0
-            for k in ["HARGA_PENYERAHAN", "CIF", "HARGA PENYERAHAN", "DASAR PENGENAAN PAJAK", "NILAI BARANG"]:
+            for k in ["HARGA_PENYERAHAN", "CIF", "HARGA PENYERAHAN", "DASAR PENGENAAN PAJAK", "NILAI BARANG", "FOB"]:
                 if h.get(k):
                     try:
                         v = float(h.get(k))
@@ -191,7 +207,7 @@ def parse_ceisa_file(filepath, default_doc_type=""):
                 qty = 0.0
 
             nilai = 0.0
-            for k in ["HARGA PENYERAHAN", "CIF", "NILAI BARANG", "HARGA PEROLEHAN"]:
+            for k in ["HARGA PENYERAHAN", "CIF", "NILAI BARANG", "HARGA PEROLEHAN", "FOB"]:
                 if b.get(k):
                     try:
                         v = float(b.get(k))
@@ -230,30 +246,38 @@ def parse_xls_it_inventory(filepath, is_keluar=None):
     with open(filepath, "rb") as f:
         data = f.read()
 
-    # Auto-detect is_keluar jika belum ditentukan
-    if is_keluar is None:
-        if b"PENGELUARAN" in data or "keluar" in os.path.basename(filepath).lower():
-            is_keluar = True
-        else:
-            is_keluar = False
-
     # OLE Compound File sector reader
     if data[:8] != b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
-        return []
+        raise ValueError(f"File IT Inventory '{os.path.basename(filepath)}' bukan file .xls (BIFF8) yang valid.")
 
     sector_size = 1 << struct.unpack_from("<H", data, 30)[0]
     dir_first_sector = struct.unpack_from("<I", data, 48)[0]
+    difat_first_sector = struct.unpack_from("<I", data, 68)[0]
+    num_difat_sectors = struct.unpack_from("<I", data, 72)[0]
+
     difat = [struct.unpack_from("<I", data, 76 + 4*i)[0] for i in range(109)]
+    d_sec = difat_first_sector
+    for _ in range(num_difat_sectors):
+        if d_sec >= 0xFFFFFFFC:
+            break
+        sec_offset = 512 + d_sec * sector_size
+        if sec_offset + sector_size > len(data):
+            break
+        entries = struct.unpack_from(f"<{sector_size//4}I", data, sec_offset)
+        difat.extend(entries[:-1])
+        d_sec = entries[-1]
+
     fat = []
     for s_idx in difat:
         if s_idx >= 0xFFFFFFFC:
-            break
+            continue
         sec_offset = 512 + s_idx * sector_size
-        fat.extend(struct.unpack_from(f"<{sector_size//4}I", data, sec_offset))
+        if sec_offset + sector_size <= len(data):
+            fat.extend(struct.unpack_from(f"<{sector_size//4}I", data, sec_offset))
 
     dir_data = bytearray()
     s = dir_first_sector
-    while s < 0xFFFFFFFC:
+    while s < 0xFFFFFFFC and s < len(fat):
         sec_offset = 512 + s * sector_size
         dir_data.extend(data[sec_offset:sec_offset+sector_size])
         s = fat[s]
@@ -268,7 +292,7 @@ def parse_xls_it_inventory(filepath, is_keluar=None):
         if name.lower() in ["workbook", "book"]:
             wb_data = bytearray()
             curr = start_sec
-            while curr < 0xFFFFFFFC:
+            while curr < 0xFFFFFFFC and curr < len(fat):
                 sec_offset = 512 + curr * sector_size
                 wb_data.extend(data[sec_offset:sec_offset+sector_size])
                 curr = fat[curr]
@@ -398,10 +422,12 @@ def parse_xls_it_inventory(filepath, is_keluar=None):
         if rec_type == 0x00FD: # LABELSST
             r, c, xf, idx = struct.unpack_from("<HHHI", rec, 0)
             cells[(r, c)] = sst[idx] if idx < len(sst) else ""
-        elif rec_type == 0x0204: # LABEL
-            r, c, xf = struct.unpack_from("<HHH", rec, 0)
-            cch = struct.unpack_from("<H", rec, 6)[0]
-            cells[(r, c)] = rec[8:8+cch].decode("latin1", errors="ignore")
+        elif rec_type == 0x0204: # LABEL (BIFF8 UnicodeString)
+            if len(rec) >= 9:
+                r, c, xf, cch, flags = struct.unpack_from("<HHHHB", rec, 0)
+                is_u = bool(flags & 0x01)
+                char_bytes = cch * 2 if is_u else cch
+                cells[(r, c)] = rec[9:9+char_bytes].decode("utf-16le" if is_u else "latin1", errors="ignore")
         elif rec_type == 0x0203: # NUMBER
             r, c, xf = struct.unpack_from("<HHH", rec, 0)
             cells[(r, c)] = struct.unpack_from("<d", rec, 6)[0]
@@ -423,9 +449,42 @@ def parse_xls_it_inventory(filepath, is_keluar=None):
                     v /= 100.0
                 cells[(r, c)] = v
 
+    # Deteksi & validasi arah laporan (MASUK vs KELUAR) dari header sel
+    header_text = " ".join(
+        str(v).upper() for (r, _c), v in cells.items() if r <= 6 and isinstance(v, str)
+    )
+    detected_keluar = None
+    if "PENGELUARAN" in header_text:
+        detected_keluar = True
+    elif "PEMASUKAN" in header_text or "PEMASUKKAN" in header_text:
+        detected_keluar = False
+
+    if is_keluar is None:
+        if detected_keluar is not None:
+            is_keluar = detected_keluar
+        else:
+            is_keluar = (
+                b"PENGELUARAN" in data
+                or "PENGELUARAN".encode("utf-16le") in data
+                or "keluar" in os.path.basename(filepath).lower()
+            )
+    elif detected_keluar is not None and detected_keluar != is_keluar:
+        expected = "Pengeluaran (Keluar)" if is_keluar else "Pemasukan (Masuk)"
+        actual = "Laporan Pengeluaran" if detected_keluar else "Laporan Pemasukan"
+        raise ValueError(
+            f"File '{os.path.basename(filepath)}' adalah {actual}, tidak sesuai dengan pilihan {expected}."
+        )
+
     items = []
     max_r = max((r for r, c in cells.keys()), default=0)
     start_r = 7 if is_keluar else 6
+
+    keluar_doc_col = 3
+    if is_keluar:
+        for (r, c), v in cells.items():
+            if r <= 6 and isinstance(v, str) and v.strip().upper() == "JENIS" and c in (3, 4, 5):
+                keluar_doc_col = c
+                break
 
     cur_doc_type = ""
     cur_doc_no = ""
@@ -436,19 +495,25 @@ def parse_xls_it_inventory(filepath, is_keluar=None):
 
     for r in range(start_r, max_r + 1):
         if is_keluar:
-            dtype = str(cells.get((r, 3), "")).strip()
-            dno = str(cells.get((r, 5), "")).strip()
-            ddate = cells.get((r, 7), "")
-            bpb_no = str(cells.get((r, 9), "")).strip()
-            bpb_date = cells.get((r, 11), "")
-            entity = str(cells.get((r, 13), "")).strip()
-            item_code = str(cells.get((r, 16), "")).strip()
-            item_name = str(cells.get((r, 18), "")).strip()
-            unit = str(cells.get((r, 20), "")).strip()
-            qty = cells.get((r, 22), 0)
-            valuta = str(cells.get((r, 24), "")).strip()
-            nilai = cells.get((r, 26), 0)
-            nopol = str(cells.get((r, 28), "")).strip()
+            for cand_col in (3, 4, 5):
+                cand_val = str(cells.get((r, cand_col), "")).strip().upper()
+                if cand_val.startswith("BC ") or cand_val.startswith("BC."):
+                    keluar_doc_col = cand_col
+                    break
+            c0 = keluar_doc_col
+            dtype = str(cells.get((r, c0), "")).strip()
+            dno = str(cells.get((r, c0 + 2), "")).strip()
+            ddate = cells.get((r, c0 + 4), "")
+            bpb_no = str(cells.get((r, c0 + 6), "")).strip()
+            bpb_date = cells.get((r, c0 + 8), "")
+            entity = str(cells.get((r, c0 + 10), "")).strip()
+            item_code = str(cells.get((r, c0 + 13), "")).strip()
+            item_name = str(cells.get((r, c0 + 15), "")).strip()
+            unit = str(cells.get((r, c0 + 17), "")).strip()
+            qty = cells.get((r, c0 + 19), 0)
+            valuta = str(cells.get((r, c0 + 21), "")).strip()
+            nilai = cells.get((r, c0 + 23), 0)
+            nopol = str(cells.get((r, c0 + 25), "")).strip()
         else:
             dtype = str(cells.get((r, 2), "")).strip()
             dno = str(cells.get((r, 3), "")).strip()
@@ -513,11 +578,22 @@ def parse_xls_it_inventory(filepath, is_keluar=None):
 # -------------------------------------------------------------
 # Engine Rekonsiliasi (Ground Truth: CEISA)
 # -------------------------------------------------------------
-def run_reconciliation(ceisa_files, it_files):
+def run_reconciliation(ceisa_files, it_files, direction=None):
     """
     ceisa_files: list of filepaths OR list of tuples [(filepath, default_doc_type)]
     it_files: list of filepaths OR list of tuples [(filepath, is_keluar)]
+    direction: optional 'masuk' or 'keluar' to enforce IT Inventory report direction
     """
+    forced_keluar = None
+    if direction is not None:
+        dir_norm = str(direction).strip().lower()
+        if dir_norm == "masuk":
+            forced_keluar = False
+        elif dir_norm == "keluar":
+            forced_keluar = True
+        else:
+            raise ValueError(f"Jenis laporan IT Inventory tidak valid: '{direction}'.")
+
     # 1. Parse all CEISA files
     all_ceisa_headers = {}
     all_ceisa_items = []
@@ -534,8 +610,17 @@ def run_reconciliation(ceisa_files, it_files):
         if os.path.exists(path):
             hdrs, itms = parse_ceisa_file(path, dtype)
             # Detect doc types present in headers
-            for (dt, _) in hdrs.keys():
-                provided_ceisa_types.add(dt)
+            file_types = {dt for (dt, _) in hdrs.keys()}
+            if forced_keluar is not None:
+                allowed = KELUAR_CEISA_TYPES if forced_keluar else MASUK_CEISA_TYPES
+                disallowed = sorted(dt for dt in file_types if dt not in allowed)
+                if disallowed:
+                    mode_label = "Keluar" if forced_keluar else "Masuk"
+                    allowed_str = ", ".join(sorted(allowed))
+                    raise ValueError(
+                        f"File CEISA '{os.path.basename(path)}' memuat {', '.join(disallowed)}, tidak sesuai dengan mode {mode_label} (hanya mendukung: {allowed_str})."
+                    )
+            provided_ceisa_types.update(file_types)
             all_ceisa_headers.update(hdrs)
             all_ceisa_items.extend(itms)
 
@@ -544,10 +629,10 @@ def run_reconciliation(ceisa_files, it_files):
     for item in it_files:
         if isinstance(item, (tuple, list)):
             path = item[0]
-            is_keluar = item[1] if len(item) > 1 else None
+            is_keluar = item[1] if len(item) > 1 else forced_keluar
         else:
             path = item
-            is_keluar = None
+            is_keluar = forced_keluar
 
         if os.path.exists(path):
             items = parse_xls_it_inventory(path, is_keluar)
@@ -708,9 +793,14 @@ def run_reconciliation(ceisa_files, it_files):
                         if is_unit_diff:
                             reasons.append(f"Beda Satuan: CEISA={c_rep['satuan']}, IT={i_rep['unit']}")
 
-                        badge = "Selisih Qty" if is_qty_diff else "Selisih Nilai"
-                        if is_qty_diff and is_nilai_diff:
-                            badge = "Selisih Qty & Nilai"
+                        badge_parts = []
+                        if is_qty_diff:
+                            badge_parts.append("Qty")
+                        if is_nilai_diff:
+                            badge_parts.append("Nilai")
+                        if is_unit_diff:
+                            badge_parts.append("Satuan")
+                        badge = "Beda Satuan" if badge_parts == ["Satuan"] else "Selisih " + " & ".join(badge_parts)
 
                         perlu_diperbaiki_items.append({
                             "kategori": "SELISIH_QTY_NILAI",
@@ -795,6 +885,7 @@ def run_reconciliation(ceisa_files, it_files):
 
     return {
         "summary": {
+            "direction": ("KELUAR" if forced_keluar else "MASUK") if forced_keluar is not None else "AUTO",
             "total_ceisa_docs": total_ceisa_docs,
             "total_it_docs": total_it_docs,
             "matched_docs_count": matched_docs_count,
@@ -823,14 +914,23 @@ def export_reconciliation_xlsx(results, output_path):
 
     # Sheet 1: Summary Dashboard
     s = results["summary"]
+    direction_label = s.get("direction", "AUTO")
+    if direction_label == "MASUK":
+        supported_desc = "Dokumen BC 4.0, BC 2.7, BC 2.3 dari CEISA"
+    elif direction_label == "KELUAR":
+        supported_desc = "Dokumen BC 4.1, BC 3.0, BC 2.7, BC 2.5 dari CEISA"
+    else:
+        supported_desc = "Dokumen BC 4.0, BC 4.1, BC 2.7, BC 2.3, BC 3.0, BC 2.5 dari CEISA"
+
     sheets["Ringkasan"] = [
         ["LAPORAN REKONSILIASI DOKUMEN PABEAN CEISA VS IT INVENTORY"],
         ["Waktu Pemeriksaan", s["timestamp"]],
+        ["Jenis Laporan IT Inventory", direction_label],
         ["Basis Data Benar (Ground Truth)", "Dokumen Resmi CEISA Bea Cukai"],
         [],
         ["INDIKATOR", "JUMLAH", "KETERANGAN"],
         ["Tingkat Keselarasan Dokumen (% Match)", f"{s['accuracy_rate']}%", "Persentase dokumen CEISA yang ada di IT Inventory"],
-        ["Total Dokumen CEISA (Ground Truth)", s["total_ceisa_docs"], "Dokumen BC 2.7, BC 4.0, BC 4.1 dari CEISA"],
+        ["Total Dokumen CEISA (Ground Truth)", s["total_ceisa_docs"], supported_desc],
         ["Dokumen IT Inventory Yang Cocok", s["matched_docs_count"], "Dokumen yang terdata di kedua sistem"],
         ["Dokumen CEISA Belum Diinput (Perlu Ditambah)", s["perlu_ditambah_docs_count"], "Ada di CEISA tapi belum dicatat di IT Inventory"],
         ["Item Barang Selisih (Perlu Diperbaiki)", s["perlu_diperbaiki_items_count"], "Perbedaan Qty, Nilai, atau Satuan"],
@@ -1000,7 +1100,7 @@ def export_reconciliation_xlsx(results, output_path):
                 elif isinstance(val, (int, float)):
                     ws.append(f"<c r=\"{cell_ref}\"><v>{val}</v></c>")
                 else:
-                    esc = xml.sax.saxutils.escape(str(val))
+                    esc = xml.sax.saxutils.escape(sanitize_xml_text(str(val)))
                     ws.append(f"<c r=\"{cell_ref}\" t=\"inlineStr\"><is><t>{esc}</t></is></c>")
             ws.append("</row>")
         ws.append("</sheetData></worksheet>")

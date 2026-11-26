@@ -138,6 +138,56 @@
       margin-bottom: 1.5rem;
     }
 
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+    .direction-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 800px) {
+      .direction-grid { grid-template-columns: 1fr; }
+    }
+    .direction-card {
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .direction-card:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .direction-card.active {
+      border-color: var(--accent);
+      background: #eff6ff;
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .direction-card-title {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.2rem;
+    }
+    .direction-card-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .upload-container.locked {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
     .upload-container {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -527,16 +577,29 @@
          VIEW 1: UPLOAD SCREEN
          ======================================================== -->
     <div id="uploadView" class="card">
-      <div class="card-title">Unggah File</div>
-      <div class="card-subtitle">Pilih file CEISA dan file IT Inventory untuk rekonsiliasi.</div>
+      <div class="card-title">Rekonsiliasi Dokumen</div>
+      <div class="card-subtitle">Pilih jenis IT Inventory terlebih dahulu, lalu unggah file CEISA dan IT Inventory pada periode yang sama.</div>
 
-      <div class="upload-container">
+      <div class="step-label">Langkah 1 &bull; Pilih Jenis IT Inventory</div>
+      <div class="direction-grid">
+        <button type="button" class="direction-card" id="dirMasuk" onclick="selectDirection('masuk')">
+          <div class="direction-card-title">Pemasukan Barang (Masuk)</div>
+          <div class="direction-card-desc">Bandingkan Laporan Pemasukan IT Inventory (.xls) dengan CEISA BC 4.0, BC 2.7, BC 2.3 periode yang sama.</div>
+        </button>
+        <button type="button" class="direction-card" id="dirKeluar" onclick="selectDirection('keluar')">
+          <div class="direction-card-title">Pengeluaran Barang (Keluar)</div>
+          <div class="direction-card-desc">Bandingkan Laporan Pengeluaran IT Inventory (.xls) dengan CEISA BC 4.1, BC 3.0, BC 2.7, BC 2.5 periode yang sama.</div>
+        </button>
+      </div>
+
+      <div class="step-label" id="uploadStepLabel">Langkah 2 &bull; Pilih Jenis IT Inventory di atas untuk mengunggah file</div>
+      <div class="upload-container locked" id="uploadContainer">
         <!-- Zone 1: CEISA -->
         <div class="dropzone" id="dzCeisa">
           <div>
             <div class="dropzone-header">
               <div class="dropzone-title">File CEISA (.xlsx)</div>
-              <div class="dropzone-desc">BC 4.0, BC 4.1, BC 2.7</div>
+              <div class="dropzone-desc" id="ceisaZoneDesc">Pilih jenis IT Inventory terlebih dahulu</div>
             </div>
           </div>
           <div>
@@ -552,14 +615,14 @@
         <div class="dropzone" id="dzIt">
           <div>
             <div class="dropzone-header">
-              <div class="dropzone-title">File IT Inventory (.xls / .xlsx)</div>
-              <div class="dropzone-desc">Laporan Pemasukan & Pengeluaran</div>
+              <div class="dropzone-title" id="itZoneTitle">File IT Inventory (.xls)</div>
+              <div class="dropzone-desc" id="itZoneDesc">Pilih jenis IT Inventory terlebih dahulu</div>
             </div>
           </div>
           <div>
-            <input type="file" id="inputIt" multiple accept=".xls,.xlsx" class="file-input-hidden" onchange="handleFileChange('it', this.files)">
+            <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden" onchange="handleFileChange('it', this.files)">
             <button type="button" class="btn btn-secondary file-select-btn" onclick="document.getElementById('inputIt').click()">
-              Pilih File IT Inventory (.xls / .xlsx)
+              Pilih File IT Inventory (.xls)
             </button>
             <div class="file-list" id="listIt" style="display: none;"></div>
           </div>
@@ -767,9 +830,30 @@
   </footer>
 
   <script>
+    let selectedDirection = null;
     let ceisaFiles = [];
     let itFiles = [];
     let reconResult = null;
+
+    function selectDirection(dir) {
+      selectedDirection = dir;
+      document.getElementById('dirMasuk').classList.toggle('active', dir === 'masuk');
+      document.getElementById('dirKeluar').classList.toggle('active', dir === 'keluar');
+      document.getElementById('uploadContainer').classList.remove('locked');
+
+      if (dir === 'masuk') {
+        document.getElementById('uploadStepLabel').innerText = 'Langkah 2 • Unggah File CEISA & IT Inventory (Pemasukan / Masuk)';
+        document.getElementById('ceisaZoneDesc').innerText = 'Dokumen CEISA Masuk: BC 4.0, BC 2.7, BC 2.3';
+        document.getElementById('itZoneTitle').innerText = 'File IT Inventory Masuk (.xls)';
+        document.getElementById('itZoneDesc').innerText = 'Laporan Pemasukan Barang per Dokumen Pabean';
+      } else {
+        document.getElementById('uploadStepLabel').innerText = 'Langkah 2 • Unggah File CEISA & IT Inventory (Pengeluaran / Keluar)';
+        document.getElementById('ceisaZoneDesc').innerText = 'Dokumen CEISA Keluar: BC 4.1, BC 3.0, BC 2.7, BC 2.5';
+        document.getElementById('itZoneTitle').innerText = 'File IT Inventory Keluar (.xls)';
+        document.getElementById('itZoneDesc').innerText = 'Laporan Pengeluaran Barang per Dokumen Pabean';
+      }
+      checkCanSubmit();
+    }
 
     let activeTab = 'needAdd';
     let currentPage = 1;
@@ -787,12 +871,22 @@
     }
 
     function handleFileChange(type, fileList) {
-      const files = Array.from(fileList);
+      const expectedExt = type === 'ceisa' ? '.xlsx' : '.xls';
+      const allFiles = Array.from(fileList);
+      const validFiles = allFiles.filter(f => f.name.toLowerCase().endsWith(expectedExt));
+      const invalidFiles = allFiles.filter(f => !f.name.toLowerCase().endsWith(expectedExt));
+
+      if (invalidFiles.length > 0) {
+        const label = type === 'ceisa' ? 'CEISA' : 'IT Inventory';
+        const names = invalidFiles.map(f => f.name).join(', ');
+        alert(`File ${label} harus berekstensi ${expectedExt}. File dilewati: ${names}`);
+      }
+
       if (type === 'ceisa') {
-        ceisaFiles = files;
+        ceisaFiles = validFiles;
         renderFiles('listCeisa', ceisaFiles, 'ceisa');
       } else {
-        itFiles = files;
+        itFiles = validFiles;
         renderFiles('listIt', itFiles, 'it');
       }
       checkCanSubmit();
@@ -830,10 +924,14 @@
 
     function checkCanSubmit() {
       const btn = document.getElementById('btnRun');
-      btn.disabled = (ceisaFiles.length === 0 || itFiles.length === 0);
+      btn.disabled = (!selectedDirection || ceisaFiles.length === 0 || itFiles.length === 0);
     }
 
     async function submitReconciliation() {
+      if (!selectedDirection) {
+        alert("Harap pilih jenis IT Inventory (Masuk atau Keluar) terlebih dahulu.");
+        return;
+      }
       if (ceisaFiles.length === 0 || itFiles.length === 0) {
         alert("Harap pilih minimal 1 file CEISA dan 1 file IT Inventory.");
         return;
@@ -841,6 +939,7 @@
 
       showLoading("Sedang menganalisis dokumen pabean...");
       const fd = new FormData();
+      fd.append('direction', selectedDirection);
       ceisaFiles.forEach(f => fd.append('ceisa_files', f));
       itFiles.forEach(f => fd.append('it_files', f));
 
@@ -850,8 +949,15 @@
           body: fd
         });
         if (!res.ok) {
+          let errMsg = "Gagal memproses file";
           const errText = await res.text();
-          throw new Error(errText || "Gagal memproses file");
+          try {
+            const parsed = JSON.parse(errText);
+            errMsg = parsed.error || errText || errMsg;
+          } catch (_) {
+            errMsg = errText || errMsg;
+          }
+          throw new Error(errMsg);
         }
         const data = await res.json();
         reconResult = data;
@@ -874,8 +980,9 @@
       document.getElementById('resultsView').style.display = 'block';
 
       const s = data.summary;
-      document.getElementById('resMetaInfo').innerText = 
-        `${s.total_ceisa_docs} Dokumen CEISA diperiksa &bull; Keselarasan: ${s.accuracy_rate}% Cocok (${s.matched_docs_count} Dokumen)`;
+      const modeText = s.direction && s.direction !== 'AUTO' ? `Mode: ${s.direction} • ` : '';
+      document.getElementById('resMetaInfo').innerText =
+        `${modeText}${s.total_ceisa_docs} Dokumen CEISA diperiksa • Keselarasan: ${s.accuracy_rate}% Cocok (${s.matched_docs_count} Dokumen)`;
 
       document.getElementById('valNeedAdd').innerText = formatNumber(s.perlu_ditambah_docs_count);
       document.getElementById('valDiscrepancy').innerText = formatNumber(s.perlu_diperbaiki_items_count);
