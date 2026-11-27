@@ -23,6 +23,14 @@ def sanitize_xml_text(text: str) -> str:
     """Remove control characters illegal in XML 1.0."""
     return _INVALID_XML_CHARS_RE.sub("", text)
 
+
+def _format_number(val: float) -> str:
+    """Format a numeric value with thousands separators and no trailing .0."""
+    s = f"{val:,.4f}"
+    if "." in s:
+        s = s.rstrip("0").rstrip(".")
+    return s
+
 MASUK_CEISA_TYPES = {"BC 4.0", "BC 2.7", "BC 2.3"}
 KELUAR_CEISA_TYPES = {"BC 4.1", "BC 3.0", "BC 2.7", "BC 2.5"}
 
@@ -789,13 +797,20 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                     is_unit_diff = c_rep["satuan"] != i_rep["unit"] and c_rep["satuan"] and i_rep["unit"]
 
                     if is_qty_diff or is_nilai_diff or is_unit_diff:
+                        item_valuta = c_hdr.get("valuta") or i_rep.get("valuta") or "IDR"
                         reasons = []
                         if is_qty_diff:
-                            reasons.append(f"Selisih Qty: CEISA={c_info['qty']}, IT={i_info['qty']} (Δ {delta_qty:+})")
+                            verb = "Tambah" if delta_qty < 0 else "Kurangi"
+                            sign = "-" if delta_qty < 0 else "+"
+                            mag = _format_number(abs(delta_qty))
+                            reasons.append(f"{verb} Qty {mag} di IT (Δ {sign}{mag})")
                         if is_nilai_diff:
-                            reasons.append(f"Selisih Nilai: CEISA={c_info['nilai']:,.2f}, IT={i_info['nilai']:,.2f} (Δ {delta_nilai:+,.2f})")
+                            verb = "Tambah" if delta_nilai < 0 else "Kurangi"
+                            sign = "-" if delta_nilai < 0 else "+"
+                            mag = _format_number(abs(delta_nilai))
+                            reasons.append(f"{verb} Nilai {item_valuta} {mag} di IT (Δ {sign}{mag})")
                         if is_unit_diff:
-                            reasons.append(f"Beda Satuan: CEISA={c_rep['satuan']}, IT={i_rep['unit']}")
+                            reasons.append(f"Ubah Satuan IT: {i_rep['unit']} -> {c_rep['satuan']}")
 
                         badge_parts = []
                         if is_qty_diff:
@@ -824,7 +839,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             "tanggal_daftar": c_hdr["tanggal_daftar"],
                             "kode_barang": c_rep["kode_barang"],
                             "nama_barang": c_rep["nama_barang"] or i_rep["item_name"],
-                            "valuta": c_hdr.get("valuta") or i_rep.get("valuta") or "IDR",
+                            "valuta": item_valuta,
                             "satuan_ceisa": c_rep["satuan"],
                             "satuan_it": i_rep["unit"],
                             "qty_ceisa": c_info["qty"],
@@ -834,7 +849,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             "nilai_it": i_info["nilai"],
                             "delta_nilai": delta_nilai,
                             "diff_fields": diff_fields,
-                            "rekomendasi": " & ".join(reasons),
+                            "rekomendasi": "; ".join(reasons),
                         })
                     else:
                         # 100% Cocok

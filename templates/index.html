@@ -642,6 +642,10 @@
       background: #fef3c7;
       color: #92400e;
     }
+    .status-waiting {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
     .side-row {
       margin-bottom: 0.2rem;
     }
@@ -657,6 +661,41 @@
       font-size: 0.75rem;
       font-style: italic;
       color: var(--text-muted);
+    }
+    .rec-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.3rem;
+      margin-bottom: 0.3rem;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+    .rec-row:last-child {
+      margin-bottom: 0;
+    }
+    .rec-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .rec-delta {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.05rem 0.35rem;
+      border-radius: 4px;
+    }
+    .rec-delta-minus {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .rec-delta-plus {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .rec-action {
+      color: #475569;
     }
     .back-to-top {
       position: fixed;
@@ -1603,6 +1642,64 @@
       return { ceisaHtml: ceisaParts.join(''), itHtml: itParts.join('') };
     }
 
+    function renderRecommendationCell(itm) {
+      if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
+        const kode = escapeHtml(itm.kode_barang || '-');
+        const noDaftar = escapeHtml(itm.nomor_daftar || '-');
+        return `
+          <div class="rec-row">
+            <span class="rec-delta rec-delta-plus">+ Tambah</span>
+            <span class="rec-action">Input <span class="mono" style="font-weight:600; color:#0f172a;">${kode}</span> ke dokumen <span class="mono">${noDaftar}</span> di IT</span>
+          </div>
+        `;
+      }
+
+      if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
+        const kode = escapeHtml(itm.kode_barang || '-');
+        return `
+          <div class="rec-row">
+            <span class="rec-delta rec-delta-minus">Periksa</span>
+            <span class="rec-action"><span class="mono" style="font-weight:600; color:#0f172a;">${kode}</span> tidak tercantum di CEISA</span>
+          </div>
+        `;
+      }
+
+      if (itm.kategori !== 'SELISIH_QTY_NILAI') {
+        return `<div class="cell-subtext" style="margin-top:0;">${escapeHtml(itm.rekomendasi || '-')}</div>`;
+      }
+
+      const fields = getDiffFields(itm);
+      const valuta = escapeHtml(itm.valuta || 'IDR');
+      const parts = [];
+
+      if (fields.includes('qty')) {
+        const delta = Number(itm.delta_qty || 0);
+        const absVal = Math.abs(delta);
+        const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
+        const sign = delta < 0 ? '-' : '+';
+        const action = delta < 0 ? `Tambah ${formatNumber(absVal)} di IT` : `Kurangi ${formatNumber(absVal)} di IT`;
+        parts.push(`<div class="rec-row"><span class="rec-label">Qty:</span> <span class="rec-delta ${deltaClass}">${sign}${formatNumber(absVal)}</span> <span class="rec-action">(${action})</span></div>`);
+      }
+
+      if (fields.includes('nilai')) {
+        const delta = Number(itm.delta_nilai || 0);
+        const absVal = Math.abs(delta);
+        const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
+        const sign = delta < 0 ? '-' : '+';
+        const action = delta < 0 ? 'Tambah di IT' : 'Kurangi di IT';
+        parts.push(`<div class="rec-row"><span class="rec-label">Nilai:</span> <span class="rec-delta ${deltaClass}">${sign}${valuta} ${formatCurrency(absVal)}</span> <span class="rec-action">(${action})</span></div>`);
+      }
+
+      if (fields.includes('satuan')) {
+        parts.push(`<div class="rec-row"><span class="rec-label">Satuan:</span> <span class="mono" style="font-weight:600;">${escapeHtml(itm.satuan_it || '-')} &rarr; ${escapeHtml(itm.satuan_ceisa || '-')}</span></div>`);
+      }
+
+      if (parts.length === 0) {
+        return `<div class="cell-subtext" style="margin-top:0;">${escapeHtml(itm.rekomendasi || '-')}</div>`;
+      }
+      return parts.join('');
+    }
+
     function renderDiscrepancyRows(rows, startIdx) {
       const tbody = document.querySelector('#tblDiscrepancy tbody');
       tbody.innerHTML = '';
@@ -1632,9 +1729,7 @@
           </td>
           <td>${ceisaHtml}</td>
           <td>${itHtml}</td>
-          <td>
-            <div class="cell-subtext" style="margin-top:0;">${escapeHtml(itm.rekomendasi || '-')}</div>
-          </td>
+          <td>${renderRecommendationCell(itm)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1669,8 +1764,8 @@
             <div class="cell-subtext">${d.total_items} item</div>
           </td>
           <td>
-            <div style="font-weight:600; font-size:0.75rem; color:#6d28d9;">${escapeHtml(d.flag)}</div>
-            <div class="cell-subtext">${escapeHtml(d.rekomendasi)}</div>
+            <span class="status-pill status-waiting" style="margin-bottom:0.25rem;">${escapeHtml(d.flag)}</span>
+            <div class="cell-subtext" style="margin-top:0;">${escapeHtml(d.rekomendasi)}</div>
           </td>
         `;
         tbody.appendChild(tr);
