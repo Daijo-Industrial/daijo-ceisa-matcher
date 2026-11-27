@@ -3,1193 +3,1081 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekonsiliasi CEISA vs IT Inventory</title>
+  <title>daijo-ceisa-matcher</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-dark: #cbd5e1;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --primary: #1e293b;
-      --primary-hover: #0f172a;
+      --bg: #ffffff;
+      --subtle: #fafafa;
+      --muted-bg: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --muted: #71717a;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
-      --success: #059669;
-      --warning: #b45309;
-      --danger: #b91c1c;
-      --purple: #6d28d9;
+      --accent-tint: #eff6ff;
+      --green: #16a34a;
+      --green-tint: #f0fdf4;
+      --red: #dc2626;
+      --red-tint: #fef2f2;
+      --amber: #d97706;
+      --amber-tint: #fffbeb;
+      --purple: #7c3aed;
+      --orange: #ea580c;
+      --radius: 6px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-    .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* Header */
-    header {
-      background: var(--surface);
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 52px;
       border-bottom: 1px solid var(--border);
-      padding: 1.125rem 2rem;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
     }
-    .header-title h1 {
-      font-size: 1.125rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #0f172a;
-    }
-    .header-title p {
-      font-size: 0.8125rem;
-      color: var(--text-muted);
+    .brand {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
     }
 
-    main {
-      flex: 1;
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 2rem;
-      width: 100%;
+    /* Main Shell */
+    .app-main {
+      max-width: 760px;
+      margin: 36px auto 64px;
+      padding: 0 24px;
+    }
+    .app-main.is-wide {
+      max-width: 1440px;
+      margin-top: 24px;
+    }
+    @media (max-width: 720px) {
+      .topbar-inner,
+      .app-main { padding: 0 16px; }
+      .app-main { margin-top: 20px; }
     }
 
-    /* Buttons */
+    /* Buttons & Controls */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.8125rem;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
     .btn-primary {
       background: var(--accent);
-      color: white;
+      color: #ffffff;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
     .btn-primary:disabled {
-      background: #94a3b8;
+      background: #e4e4e7;
+      color: #a1a1aa;
       cursor: not-allowed;
     }
     .btn-secondary {
-      background: white;
-      color: #334155;
-      border-color: var(--border-dark);
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border-strong);
     }
-    .btn-secondary:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--subtle);
+      border-color: #a1a1aa;
     }
-    .btn-success {
-      background: var(--success);
-      color: white;
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
-    .btn-success:hover { background: #047857; }
-    .btn-sm {
-      padding: 0.25rem 0.5rem;
-      font-size: 0.75rem;
+    .btn-quiet {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: transparent;
+      padding: 0 8px;
+      height: 28px;
+      font-size: 12.5px;
+    }
+    .btn-quiet:hover {
+      background: var(--muted-bg);
+      color: var(--text);
+    }
+    .btn-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12.5px;
       font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
     }
+    .btn-link:hover {
+      text-decoration: underline;
+    }
+
     .btn:focus-visible,
-    .direction-card:focus-visible,
-    .metric-card:focus-visible,
-    .filter-chip:focus-visible,
-    .back-to-top:focus-visible,
-    .modal-close:focus-visible {
+    .btn-link:focus-visible,
+    .seg-btn:focus-visible,
+    .dz-trigger:focus-visible,
+    .tab-btn:focus-visible,
+    .ctrl-select:focus-visible,
+    .search-input:focus-visible,
+    .drawer-close:focus-visible,
+    .clickable-row:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* ========================================================
-       VIEW 1: UPLOAD SCREEN
-       ======================================================== */
-    .card {
-      background: var(--surface);
+    /* Inline Banner */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.75rem;
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 12.5px;
+      margin-bottom: 16px;
     }
-    .card-title {
-      font-size: 1.125rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-      color: #0f172a;
+    .banner.visible { display: flex; }
+    .banner-error {
+      background: var(--red-tint);
+      border-color: #fecaca;
+      color: #991b1b;
     }
-    .card-subtitle {
-      font-size: 0.8125rem;
-      color: var(--text-muted);
-      margin-bottom: 1.5rem;
+    .banner-warning {
+      background: var(--amber-tint);
+      border-color: #fde68a;
+      color: #92400e;
     }
-
-    .step-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 0.5rem;
+    .banner-info {
+      background: var(--accent-tint);
+      border-color: #bfdbfe;
+      color: #1e40af;
     }
-    .direction-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    @media (max-width: 800px) {
-      .direction-grid { grid-template-columns: 1fr; }
-    }
-    .direction-card {
-      border: 1px solid var(--border-dark);
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-      background: #ffffff;
+    .banner-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      line-height: 1;
+      color: inherit;
+      opacity: 0.65;
       cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
+      padding: 2px 4px;
     }
-    .direction-card:hover {
-      border-color: #94a3b8;
-      background: #f8fafc;
-    }
-    .direction-card.active {
-      border-color: var(--accent);
-      background: #eff6ff;
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-    .direction-card-title {
-      font-size: 0.9375rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 0.2rem;
-    }
-    .direction-card-desc {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-    .upload-container.locked {
-      opacity: 0.55;
-      pointer-events: none;
-    }
+    .banner-close:hover { opacity: 1; }
 
     /* ========================================================
-       VIEW 0: WELCOME / PANDUAN SCREEN
+       UPLOAD WORKSPACE
        ======================================================== */
-    .welcome-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-    @media (max-width: 800px) {
-      .welcome-grid { grid-template-columns: 1fr; }
-    }
-    .guide-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem 1.1rem;
-      background: #f8fafc;
-    }
-    .guide-box h3 {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 0.35rem;
-    }
-    .guide-box p {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-    .scope-badges {
+    .upload-head {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 0.375rem;
-      margin-top: 0.45rem;
+      margin-bottom: 6px;
     }
-    .scope-pill {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
+    .upload-title {
+      font-size: 17px;
       font-weight: 600;
-      padding: 0.15rem 0.5rem;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--muted-bg);
+      padding: 3px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 16px;
       border-radius: 4px;
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-    .attention-box {
-      border: 1px solid #fde68a;
-      background: #fffbeb;
-      border-radius: 8px;
-      padding: 0.9rem 1.1rem;
-      margin-bottom: 1rem;
-    }
-    .attention-box h3 {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: #92400e;
-      margin-bottom: 0.4rem;
-    }
-    .attention-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      list-style: none;
-    }
-    @media (max-width: 800px) {
-      .attention-list { grid-template-columns: 1fr; }
-    }
-    .attention-list li {
-      font-size: 0.75rem;
-      color: #78350f;
-      line-height: 1.45;
-    }
-    .attention-list strong {
-      display: block;
-      color: #92400e;
-      margin-bottom: 0.1rem;
-    }
-    .expect-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-    @media (max-width: 1100px) {
-      .expect-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .expect-grid { grid-template-columns: 1fr 1fr; }
-    }
-    .guide-box code,
-    .attention-list code,
-    .guide-details-body code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      background: #e2e8f0;
-      color: #0f172a;
-      padding: 0.08rem 0.3rem;
-      border-radius: 3px;
-    }
-    .expect-tile {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem 0.9rem;
-      background: #ffffff;
-    }
-    .expect-tile-title {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 0.2rem;
-    }
-    .expect-tile-desc {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-    .guide-details {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 1.25rem;
-    }
-    .guide-details summary {
       cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--bg);
+      color: var(--text);
       font-weight: 600;
-      color: #334155;
-      user-select: none;
-    }
-    .guide-details-body {
-      margin-top: 0.5rem;
-      padding: 0.75rem 1rem;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      line-height: 1.5;
-    }
-    .welcome-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.75rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
     }
 
-    .upload-container {
+    .upload-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .dir-switch-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius);
+      background: var(--amber-tint);
+      color: #92400e;
+      font-size: 12.5px;
+    }
+    .dir-switch-bar.visible { display: flex; }
+    .dir-switch-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dropzones-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin-bottom: 1.75rem;
+      gap: 16px;
+      margin-bottom: 16px;
     }
-    @media (max-width: 800px) {
-      .upload-container { grid-template-columns: 1fr; }
+    @media (max-width: 680px) {
+      .dropzones-grid { grid-template-columns: 1fr; }
     }
 
     .dropzone {
-      border: 1px solid var(--border-dark);
-      border-radius: 8px;
-      padding: 1.5rem;
-      background: #ffffff;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 16px;
+      min-height: 188px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 250px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
     }
     .dropzone.dragover {
       border-color: var(--accent);
-      background: #f0f7ff;
-    }
-    .dropzone-header {
-      margin-bottom: 1rem;
-    }
-    .dropzone-title {
-      font-size: 0.9375rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 0.25rem;
-    }
-    .dropzone-desc {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.4;
+      background: var(--accent-tint);
     }
 
-    .file-input-hidden {
-      display: none;
+    .dz-trigger {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
     }
-    .file-select-btn {
-      width: 100%;
-      margin-top: 0.75rem;
+    .dz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
+    .dz-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .ext-tag {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .dz-body {
+      padding: 14px 0 8px;
+      text-align: center;
+    }
+    .dz-prompt {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .dz-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .file-input-hidden { display: none; }
 
     .file-list {
-      margin-top: 0.75rem;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
-      padding-top: 0.5rem;
     }
-    .file-list-header {
+    .file-list-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-bottom: 0.4rem;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-    .file-clear {
+    .file-list-clear {
       background: none;
       border: none;
-      color: var(--danger);
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--red);
       cursor: pointer;
+      font-weight: 500;
     }
-    .file-list-items {
-      max-height: 110px;
+    .file-list-clear:hover { text-decoration: underline; }
+    .file-list-rows {
+      max-height: 136px;
       overflow-y: auto;
     }
-    .file-item {
+    .file-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.35rem 0.5rem;
-      font-size: 0.75rem;
-      background: #f8fafc;
-      border-radius: 4px;
-      margin-bottom: 0.25rem;
-      border: 1px solid var(--border);
+      gap: 8px;
+      padding: 4px 2px;
+      font-size: 12px;
+      border-bottom: 1px solid #f4f4f5;
     }
-    .file-name {
+    .file-row:last-child { border-bottom: none; }
+    .file-row-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 80%;
-      font-weight: 500;
+      color: var(--text);
+      flex: 1;
     }
-    .file-remove {
-      color: var(--danger);
-      cursor: pointer;
-      font-weight: 600;
+    .file-row-size {
+      color: var(--muted);
+      white-space: nowrap;
+      font-size: 11.5px;
+    }
+    .file-row-del {
       background: none;
       border: none;
-      font-size: 0.75rem;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 3px;
     }
+    .file-row-del:hover { color: var(--red); }
 
-    .upload-footer {
+    .upload-foot {
       display: flex;
-      justify-content: flex-end;
-      padding-top: 1.25rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
+    .batch-text {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .batch-text.warn { color: var(--amber); font-weight: 500; }
+    .batch-text.over { color: var(--red); font-weight: 600; }
 
     /* ========================================================
-       VIEW 2: RESULTS SCREEN (CLEAN, NO CAPPED BOX)
+       RESULTS WORKSPACE
        ======================================================== */
-    #resultsView {
+    #resultsView { display: none; }
+
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .results-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .results-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .mode-tag {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--subtle);
+      color: var(--text);
       display: none;
     }
-
-    .results-top {
+    .mode-tag.visible { display: inline-block; }
+    .results-summary-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .results-actions {
       display: flex;
-      justify-content: space-between;
+      gap: 8px;
       align-items: center;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .results-title h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .results-meta {
-      font-size: 0.8125rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
     }
 
-    /* Summary Metric Cards */
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    @media (max-width: 1100px) {
-      .metric-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .metric-grid { grid-template-columns: 1fr; }
-    }
-
-    .metric-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.25rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-    .metric-card:hover {
-      border-color: #94a3b8;
-    }
-    .metric-card.active {
-      border-color: #0f172a;
-      box-shadow: 0 0 0 1px #0f172a;
-      background: #fafafa;
-    }
-    .metric-card-top {
+    /* Underline Tabs */
+    .tab-strip {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.5rem;
-    }
-    .metric-label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-    .metric-badge {
-      font-size: 0.6875rem;
-      font-weight: 600;
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-    }
-    .badge-need-add { background: #fef3c7; color: #92400e; }
-    .badge-discrepancy { background: #fee2e2; color: #991b1b; }
-    .badge-waiting { background: #ede9fe; color: #5b21b6; }
-    .badge-unmatched { background: #ffedd5; color: #9a3412; }
-
-    .metric-val {
-      font-size: 2rem;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 0.35rem;
-      color: #0f172a;
-    }
-    .metric-card.active .metric-val {
-      color: #000000;
-    }
-    .metric-desc {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    /* Table Wrapper (Full width, Natural height, No capped box) */
-    .table-section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: clip;
-    }
-    .table-controls {
-      padding: 1rem 1.25rem;
+      gap: 22px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 2px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--text);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+    .tab-count {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--muted-bg);
+      color: var(--muted);
+    }
+    .tab-btn.active .tab-count {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Compact Single-Line Toolbar */
+    .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
+      gap: 8px;
       flex-wrap: wrap;
-      background: #ffffff;
-      border-top-left-radius: 8px;
-      border-top-right-radius: 8px;
-    }
-    .table-controls-right {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      flex-wrap: wrap;
-    }
-    .table-current-title {
-      font-size: 0.9375rem;
-      font-weight: 700;
-      color: #0f172a;
+      margin-bottom: 12px;
     }
     .search-input {
-      padding: 0.4rem 0.75rem;
-      border: 1px solid var(--border-dark);
-      border-radius: 6px;
-      font-size: 0.8125rem;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
       width: 280px;
-      outline: none;
+      max-width: 100%;
+      background: var(--bg);
     }
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-    .page-size-select {
-      padding: 0.4rem 0.6rem;
-      border: 1px solid var(--border-dark);
-      border-radius: 6px;
-      font-size: 0.8125rem;
-      background: #ffffff;
-      color: #334155;
-      outline: none;
-      cursor: pointer;
-    }
-    .page-size-select:focus {
-      border-color: var(--accent);
-    }
-    .filter-bar {
-      padding: 0.625rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      background: #f8fafc;
-      display: none;
-      flex-wrap: wrap;
-      gap: 0.4rem;
+    .search-input::placeholder { color: #a1a1aa; }
+    .search-input:focus { border-color: var(--accent); outline: none; }
+
+    .toolbar-right {
+      display: flex;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .filter-chip {
-      border: 1px solid var(--border-dark);
-      background: #ffffff;
-      color: #475569;
-      padding: 0.25rem 0.625rem;
-      border-radius: 9999px;
-      font-size: 0.75rem;
-      font-weight: 600;
+    .ctrl-select {
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: var(--bg);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .filter-chip:hover {
-      border-color: #94a3b8;
-      color: #0f172a;
-    }
-    .filter-chip.active {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
+    .ctrl-select-sm {
+      height: 28px;
+      font-size: 12px;
+      padding: 0 6px;
     }
 
-    /* Table element - Clean & Responsive, Sticky Header */
+    /* Table Frame */
+    .table-frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      overflow: clip;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.8125rem;
+      font-size: 13px;
       text-align: left;
       table-layout: fixed;
     }
     th {
-      background: #f8fafc;
-      color: #475569;
+      background: var(--subtle);
+      color: var(--text-secondary);
       font-weight: 600;
-      padding: 0.625rem 0.75rem;
+      font-size: 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.6875rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      white-space: nowrap;
     }
-    .table-section thead th {
+    .table-frame thead th {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: #f8fafc;
+      z-index: 5;
+      background: var(--subtle);
       box-shadow: inset 0 -1px 0 var(--border);
     }
-    .table-section th:first-child,
-    .table-section td:first-child {
-      white-space: nowrap;
-      padding-left: 0.65rem;
-      padding-right: 0.5rem;
-    }
-    @media (max-width: 960px) {
-      .table-section {
-        overflow-x: auto;
-      }
-      .table-section table {
-        min-width: 880px;
-      }
-    }
-    .status-pill {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      line-height: 1.35;
-    }
-    .status-danger {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    .status-warning {
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .status-waiting {
-      background: #ede9fe;
-      color: #5b21b6;
-    }
-    .status-unmatched {
-      background: #ffedd5;
-      color: #9a3412;
-    }
-    .side-row {
-      margin-bottom: 0.2rem;
-    }
-    .side-row:last-child {
-      margin-bottom: 0;
-    }
-    .side-label {
-      color: var(--text-muted);
-      font-size: 0.75rem;
-    }
-    .side-missing {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-style: italic;
-      color: var(--text-muted);
-    }
-    .rec-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.3rem;
-      margin-bottom: 0.3rem;
-      font-size: 0.75rem;
-      line-height: 1.4;
-    }
-    .rec-row:last-child {
-      margin-bottom: 0;
-    }
-    .rec-label {
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-    .rec-delta {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 0.05rem 0.35rem;
-      border-radius: 4px;
-    }
-    .rec-delta-minus {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    .rec-delta-plus {
-      background: #d1fae5;
-      color: #065f46;
-    }
-    .rec-action {
-      color: #475569;
-    }
-    .back-to-top {
-      position: fixed;
-      right: 1.5rem;
-      bottom: 1.5rem;
-      z-index: 90;
-      display: none;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.55rem 0.9rem;
-      border-radius: 9999px;
-      border: 1px solid var(--border-dark);
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
-      transition: background-color 0.15s ease, transform 0.15s ease;
-    }
-    .back-to-top:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-    .back-to-top.visible {
-      display: inline-flex;
-    }
     td {
-      padding: 0.75rem;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      color: #1e293b;
+      color: var(--text);
       vertical-align: top;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
-    tr:last-child td {
-      border-bottom: none;
+    .table-frame th:first-child,
+    .table-frame td:first-child {
+      padding-left: 14px;
+      padding-right: 8px;
+      color: var(--muted);
+      white-space: nowrap;
     }
-    tr:hover td {
-      background: #fafafa;
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.clickable-row {
+      cursor: pointer;
+    }
+    tbody tr:hover td {
+      background: var(--subtle);
+    }
+    .row-chevron {
+      text-align: right;
+      color: #a1a1aa;
+      font-size: 15px;
+      line-height: 1.2;
+      vertical-align: middle;
+    }
+    tbody tr.clickable-row:hover .row-chevron {
+      color: var(--text);
     }
 
-    .doc-type-badge {
+    @media (max-width: 960px) {
+      .table-frame { overflow-x: auto; }
+      .table-frame table { min-width: 880px; }
+    }
+
+    .bc-tag {
       display: inline-block;
-      font-size: 0.6875rem;
-      font-weight: 600;
-      padding: 0.1rem 0.35rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--muted-bg);
+      padding: 1px 5px;
       border-radius: 3px;
-      background: #e2e8f0;
-      color: #334155;
-      margin-bottom: 0.2rem;
+      margin-bottom: 2px;
     }
-    .cell-subtext {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 0.15rem;
+    .cell-main { font-weight: 500; color: var(--text); }
+    .cell-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
-    /* Pagination controls */
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .dot-amber { background: var(--amber); }
+    .dot-red { background: var(--red); }
+    .dot-purple { background: var(--purple); }
+    .dot-orange { background: var(--orange); }
+
+    .side-row { font-size: 12.5px; margin-bottom: 2px; }
+    .side-row:last-child { margin-bottom: 0; }
+    .side-label { color: var(--muted); }
+    .side-missing {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .rec-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 5px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .rec-row:last-child { margin-bottom: 0; }
+    .rec-label { color: var(--muted); font-weight: 500; }
+    .rec-delta {
+      display: inline-block;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 0 5px;
+      border-radius: 3px;
+    }
+    .rec-delta-minus { background: var(--red-tint); color: #b91c1c; }
+    .rec-delta-plus { background: var(--green-tint); color: #15803d; }
+    .rec-action { color: var(--text-secondary); }
+
+    .empty-cell {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty-actions {
+      margin-top: 8px;
+    }
+
     .pagination-bar {
-      padding: 0.75rem 1.25rem;
+      padding: 8px 14px;
       border-top: 1px solid var(--border);
+      background: var(--subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #f8fafc;
-      font-size: 0.75rem;
-      color: #64748b;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
     }
-    .pagination-actions {
+    .pagination-left,
+    .pagination-right {
       display: flex;
-      gap: 0.5rem;
       align-items: center;
+      gap: 8px;
+    }
+    .page-btn {
+      height: 28px;
+      padding: 0 9px;
+      font-size: 12px;
     }
 
-    /* Modal */
-    .modal-overlay {
+    /* ========================================================
+       SLIDE-OVER DRAWERS (#detailDrawer & #guideDrawer)
+       ======================================================== */
+    .drawer-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 42, 0.5);
+      inset: 0;
+      background: rgba(24, 24, 27, 0.22);
       display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
+      justify-content: flex-end;
+      z-index: 120;
     }
-    .modal-box {
-      background: white;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 750px;
-      max-height: 80vh;
+    .drawer-overlay.open { display: flex; }
+
+    .drawer-panel {
+      width: min(740px, 95vw);
+      height: 100vh;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-      overflow: hidden;
     }
-    .modal-header {
-      padding: 1rem 1.25rem;
+    .drawer-panel.drawer-narrow {
+      width: min(440px, 95vw);
+    }
+    .drawer-header {
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 12px;
     }
-    .modal-body {
-      padding: 0 1.25rem 1.25rem;
-      overflow-y: auto;
+    .drawer-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
     }
-    #tblModal thead th {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      background: #f8fafc;
-      box-shadow: inset 0 -1px 0 var(--border);
+    .drawer-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
     }
-    .modal-close {
+    .drawer-close {
       background: none;
-      border: none;
-      font-size: 1.25rem;
-      cursor: pointer;
-      color: #64748b;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 28px;
+      height: 28px;
+      font-size: 16px;
       line-height: 1;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .drawer-close:hover {
+      background: var(--subtle);
+      color: var(--text);
     }
 
-    /* Loading screen */
+    .drawer-meta-strip {
+      padding: 10px 20px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 20px 24px;
+    }
+    #tblDrawer thead th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--bg);
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+
+    /* Guide Drawer Sections */
+    .guide-section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .guide-section:last-child { border-bottom: none; }
+    .guide-section h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .guide-row {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+    }
+    .guide-label {
+      min-width: 60px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .guide-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11.5px;
+      background: var(--muted-bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--text);
+    }
+
+    /* Loading Overlay */
     .loading-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       background: rgba(255, 255, 255, 0.9);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 200;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 10px;
+      z-index: 200;
+      text-align: center;
+      padding: 16px;
     }
     .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid #e2e8f0;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--border-strong);
       border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    footer {
-      text-align: center;
-      padding: 1.25rem;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      border-top: 1px solid var(--border);
-      background: var(--surface);
+    .loading-msg {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .loading-sub {
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
-  <header>
-    <div class="header-title">
-      <h1>daijo-ceisa-matcher</h1>
-      <p>Rekonsiliasi Dokumen Pabean CEISA vs IT Inventory</p>
-    </div>
-    <div>
-      <button type="button" class="btn btn-secondary btn-sm" id="btnGuide" style="display: none;" onclick="openGuide()">
-        Panduan / Guide
-      </button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">daijo-ceisa-matcher</div>
+      <button type="button" class="btn btn-quiet" id="btnGuide" onclick="openGuideDrawer()">? Panduan</button>
     </div>
   </header>
 
-  <main>
-    <!-- ========================================================
-         VIEW 0: WELCOME / PANDUAN SCREEN
-         ======================================================== -->
-    <div id="welcomeView" class="card">
-      <div class="card-title">Selamat Datang &bull; Reconciliation Guide</div>
-      <div class="card-subtitle">
-        Bandingkan dokumen resmi <strong>CEISA 4.0</strong> (<em>Ground Truth</em>, <code>.xlsx</code>) dengan laporan <strong>IT Inventory</strong> (<code>.xls</code>).
-      </div>
-
-      <div class="welcome-grid">
-        <div class="guide-box">
-          <h3>Mode Masuk (<em>Inbound</em>)</h3>
-          <p>IT Inventory Pemasukan (<code>.xls</code>) vs CEISA (<code>.xlsx</code>):</p>
-          <div class="scope-badges">
-            <span class="scope-pill">BC 4.0</span>
-            <span class="scope-pill">BC 2.7</span>
-            <span class="scope-pill">BC 2.3</span>
-          </div>
-        </div>
-
-        <div class="guide-box">
-          <h3>Mode Keluar (<em>Outbound</em>)</h3>
-          <p>IT Inventory Pengeluaran (<code>.xls</code>) vs CEISA (<code>.xlsx</code>):</p>
-          <div class="scope-badges">
-            <span class="scope-pill">BC 4.1</span>
-            <span class="scope-pill">BC 3.0</span>
-            <span class="scope-pill">BC 2.7</span>
-            <span class="scope-pill">BC 2.5</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="attention-box">
-        <h3>Perhatian Sebelum Upload / Before You Upload</h3>
-        <ul class="attention-list">
-          <li>
-            <strong>1. Same Period Range</strong>
-            Rentang tanggal file CEISA &amp; IT Inventory harus sama agar selisih periode tidak terbaca kurang input.
-          </li>
-          <li>
-            <strong>2. Pisahkan Masuk &amp; Keluar</strong>
-            Pilih satu mode dulu; jangan mencampur dokumen Masuk &amp; Keluar dalam satu kali upload.
-          </li>
-          <li>
-            <strong>3. Multi-File Mingguan OK</strong>
-            Gabungkan beberapa <code>.xlsx</code> CEISA vs 1 <code>.xls</code> IT Inventory (maks. <code>100 MB</code>).
-          </li>
-        </ul>
-      </div>
-
-      <div class="step-label">Hasil yang Ditampilkan / What You'll See</div>
-      <div class="expect-grid">
-        <div class="expect-tile">
-          <div class="expect-tile-title">Belum Dicatat</div>
-          <div class="expect-tile-desc">Ada di CEISA, belum diinput di IT Inventory.</div>
-        </div>
-        <div class="expect-tile">
-          <div class="expect-tile-title">Selisih Item</div>
-          <div class="expect-tile-desc">Beda <em>Qty</em>, <em>Nilai</em>, atau <em>Satuan</em> barang.</div>
-        </div>
-        <div class="expect-tile">
-          <div class="expect-tile-title">Menunggu CEISA</div>
-          <div class="expect-tile-desc">Jenis BC di IT Inv belum diunggah pembandingnya.</div>
-        </div>
-        <div class="expect-tile">
-          <div class="expect-tile-title">Tidak Ada di CEISA</div>
-          <div class="expect-tile-desc">Ada di IT Inv, nomor tak ditemukan di CEISA.</div>
-        </div>
-        <div class="expect-tile">
-          <div class="expect-tile-title">Export Excel (.xlsx)</div>
-          <div class="expect-tile-desc">Laporan lengkap 5 sheet siap unduh.</div>
-        </div>
-      </div>
-
-      <details class="guide-details">
-        <summary>Detail aturan pencocokan &amp; format file (<em>Matching Rules</em>)</summary>
-        <div class="guide-details-body">
-          Pencocokan meliputi <strong>Nomor Daftar</strong>, <strong>Kode Barang &amp; Satuan</strong>, <strong>Quantity</strong> (toleransi <code>0.0001</code>), dan <strong>Nilai</strong> (toleransi <code>100</code>). File CEISA wajib memiliki sheet <code>HEADER</code>, <code>BARANG</code>, dan <code>ENTITAS</code>. Hasil ekspor berisi sheet <code>Ringkasan</code>, <code>Perlu_Ditambah</code>, <code>Selisih_Item_Qty_Nilai</code>, <code>Menunggu_File_CEISA</code>, dan <code>Dokumen_IT_Tidak_Ada_CEISA</code>.
-        </div>
-      </details>
-
-      <div class="welcome-footer">
-        <button type="button" class="btn btn-secondary" id="btnBackToResults" style="display: none;" onclick="backToResults()">
-          &larr; Kembali ke Hasil
-        </button>
-        <button type="button" class="btn btn-primary" onclick="startFromWelcome()">
-          Mulai Rekonsiliasi &rarr;
-        </button>
-      </div>
+  <main class="app-main" id="appMain">
+    <!-- Inline Alert Banner -->
+    <div class="banner" id="appBanner" role="alert">
+      <span id="appBannerMsg"></span>
+      <button type="button" class="banner-close" onclick="clearBanner()" aria-label="Tutup pesan">&times;</button>
     </div>
 
     <!-- ========================================================
-         VIEW 1: UPLOAD SCREEN
+         UPLOAD WORKSPACE
          ======================================================== -->
-    <div id="uploadView" class="card" style="display: none;">
-      <div class="card-title">Rekonsiliasi Dokumen</div>
-      <div class="card-subtitle">Pilih jenis IT Inventory terlebih dahulu, lalu unggah file CEISA dan IT Inventory pada periode yang sama.</div>
+    <section id="uploadView">
+      <div class="upload-head">
+        <h1 class="upload-title">Rekonsiliasi CEISA &amp; IT Inventory</h1>
+        <div class="seg-group" role="group" aria-label="Arah dokumen">
+          <button type="button" class="seg-btn" id="dirMasuk" aria-pressed="false" onclick="requestDirectionSwitch('masuk')">Masuk</button>
+          <button type="button" class="seg-btn" id="dirKeluar" aria-pressed="false" onclick="requestDirectionSwitch('keluar')">Keluar</button>
+        </div>
+      </div>
+      <div class="upload-sub" id="dirScopeHint">Pilih Masuk atau Keluar sebelum menjalankan rekonsiliasi.</div>
 
-      <div class="step-label">Langkah 1 &bull; Pilih Jenis IT Inventory</div>
-      <div class="direction-grid">
-        <button type="button" class="direction-card" id="dirMasuk" aria-pressed="false" onclick="selectDirection('masuk')">
-          <div class="direction-card-title">Pemasukan Barang (Masuk)</div>
-          <div class="direction-card-desc">Bandingkan Laporan Pemasukan IT Inventory (.xls) dengan CEISA BC 4.0, BC 2.7, BC 2.3 periode yang sama.</div>
-        </button>
-        <button type="button" class="direction-card" id="dirKeluar" aria-pressed="false" onclick="selectDirection('keluar')">
-          <div class="direction-card-title">Pengeluaran Barang (Keluar)</div>
-          <div class="direction-card-desc">Bandingkan Laporan Pengeluaran IT Inventory (.xls) dengan CEISA BC 4.1, BC 3.0, BC 2.7, BC 2.5 periode yang sama.</div>
-        </button>
+      <div class="dir-switch-bar" id="dirSwitchBanner">
+        <span id="dirSwitchMsg"></span>
+        <div class="dir-switch-actions">
+          <button type="button" class="btn btn-secondary page-btn" onclick="cancelDirectionSwitch()">Batal</button>
+          <button type="button" class="btn btn-primary page-btn" onclick="confirmDirectionSwitch()">Kosongkan &amp; Ganti</button>
+        </div>
       </div>
 
-      <div class="step-label" id="uploadStepLabel">Langkah 2 &bull; Pilih Jenis IT Inventory di atas untuk mengunggah file</div>
-      <div class="upload-container locked" id="uploadContainer">
-        <!-- Zone 1: CEISA -->
+      <div class="dropzones-grid">
         <div class="dropzone" id="dzCeisa">
-          <div>
-            <div class="dropzone-header">
-              <div class="dropzone-title">File CEISA (.xlsx)</div>
-              <div class="dropzone-desc" id="ceisaZoneDesc">Pilih jenis IT Inventory terlebih dahulu</div>
+          <input type="file" id="inputCeisa" multiple accept=".xlsx" class="file-input-hidden" onchange="handleFileChange('ceisa', this.files, this)">
+          <div class="dz-trigger" onclick="document.getElementById('inputCeisa').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('inputCeisa').click();}">
+            <div class="dz-head">
+              <span class="dz-label">CEISA</span>
+              <span class="ext-tag">.xlsx</span>
+            </div>
+            <div class="dz-body">
+              <div class="dz-prompt" id="dzCeisaPrompt">Seret file ke sini atau klik untuk memilih</div>
+              <div class="dz-hint">Mendukung multi-file mingguan</div>
             </div>
           </div>
-          <div>
-            <input type="file" id="inputCeisa" multiple accept=".xlsx" class="file-input-hidden" onchange="handleFileChange('ceisa', this.files, this)">
-            <button type="button" class="btn btn-secondary file-select-btn" onclick="document.getElementById('inputCeisa').click()">
-              Pilih File CEISA (.xlsx)
-            </button>
-            <div class="file-list" id="listCeisa" style="display: none;"></div>
-          </div>
+          <div class="file-list" id="listCeisa" style="display: none;"></div>
         </div>
 
-        <!-- Zone 2: IT Inventory -->
         <div class="dropzone" id="dzIt">
-          <div>
-            <div class="dropzone-header">
-              <div class="dropzone-title" id="itZoneTitle">File IT Inventory (.xls)</div>
-              <div class="dropzone-desc" id="itZoneDesc">Pilih jenis IT Inventory terlebih dahulu</div>
+          <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden" onchange="handleFileChange('it', this.files, this)">
+          <div class="dz-trigger" onclick="document.getElementById('inputIt').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('inputIt').click();}">
+            <div class="dz-head">
+              <span class="dz-label" id="itZoneTitle">IT Inventory</span>
+              <span class="ext-tag">.xls</span>
+            </div>
+            <div class="dz-body">
+              <div class="dz-prompt" id="dzItPrompt">Seret file ke sini atau klik untuk memilih</div>
+              <div class="dz-hint">Laporan Excel 97-2003</div>
             </div>
           </div>
-          <div>
-            <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden" onchange="handleFileChange('it', this.files, this)">
-            <button type="button" class="btn btn-secondary file-select-btn" onclick="document.getElementById('inputIt').click()">
-              Pilih File IT Inventory (.xls)
-            </button>
-            <div class="file-list" id="listIt" style="display: none;"></div>
-          </div>
+          <div class="file-list" id="listIt" style="display: none;"></div>
         </div>
       </div>
 
-      <div class="upload-footer">
-        <button type="button" class="btn btn-primary" id="btnRun" disabled onclick="submitReconciliation()">
-          Jalankan Rekonsiliasi &rarr;
-        </button>
+      <div class="upload-foot">
+        <span class="batch-text num" id="batchMeter">0 file &middot; 0 MB / 100 MB</span>
+        <button type="button" class="btn btn-primary" id="btnRun" disabled onclick="submitReconciliation()">Rekonsiliasi</button>
       </div>
-    </div>
+    </section>
 
     <!-- ========================================================
-         VIEW 2: RESULTS SCREEN
+         RESULTS WORKSPACE
          ======================================================== -->
-    <div id="resultsView">
-      <div class="results-top">
-        <div class="results-title">
-          <h2>Ringkasan Hasil Pemeriksaan</h2>
-          <div class="results-meta" id="resMetaInfo">Memuat ringkasan...</div>
+    <section id="resultsView">
+      <div class="results-head">
+        <div>
+          <div class="results-title-row">
+            <h1 class="results-title">Hasil Rekonsiliasi</h1>
+            <span class="mode-tag" id="resModeTag"></span>
+          </div>
+          <div class="results-summary-line num" id="resSummaryLine"></div>
         </div>
-        <div style="display: flex; gap: 0.5rem;">
-          <button type="button" class="btn btn-secondary" onclick="backToUpload()">
-            &larr; Ganti File
-          </button>
-          <a href="/api/export-excel" class="btn btn-success" id="btnDownloadExcel">
-            Unduh Laporan Excel (.xlsx)
-          </a>
-        </div>
-      </div>
-
-      <!-- 4 Key Action Metrics -->
-      <div class="metric-grid">
-        <!-- Card 1: Perlu Ditambah -->
-        <div class="metric-card active" id="cardNeedAdd" onclick="setTab('needAdd')">
-          <div class="metric-card-top">
-            <span class="metric-label">Harus Diinput ke IT Inv</span>
-            <span class="metric-badge badge-need-add">Belum Dicatat</span>
-          </div>
-          <div class="metric-val" id="valNeedAdd">0</div>
-          <div class="metric-desc">
-            Dokumen resmi di CEISA yang belum dicatat di Laporan Pemasukan / Pengeluaran internal.
-          </div>
-        </div>
-
-        <!-- Card 2: Perlu Diperbaiki -->
-        <div class="metric-card" id="cardDiscrepancy" onclick="setTab('discrepancy')">
-          <div class="metric-card-top">
-            <span class="metric-label">Perlu Diperbaiki</span>
-            <span class="metric-badge badge-discrepancy">Selisih Item</span>
-          </div>
-          <div class="metric-val" id="valDiscrepancy">0</div>
-          <div class="metric-desc">
-            Item barang yang jumlah Quantity, Nilai, atau Satuannya berbeda dengan CEISA.
-          </div>
-        </div>
-
-        <!-- Card 3: Menunggu CEISA -->
-        <div class="metric-card" id="cardWaiting" onclick="setTab('waiting')">
-          <div class="metric-card-top">
-            <span class="metric-label">Menunggu File CEISA</span>
-            <span class="metric-badge badge-waiting">Non-CEISA Batch</span>
-          </div>
-          <div class="metric-val" id="valWaiting">0</div>
-          <div class="metric-desc" id="descWaiting">
-            Dokumen internal yang jenisnya belum diunggah file CEISA pembandingnya.
-          </div>
-        </div>
-
-        <!-- Card 4: IT Inv Tidak Ada di CEISA -->
-        <div class="metric-card" id="cardUnmatchedIt" onclick="setTab('unmatchedIt')">
-          <div class="metric-card-top">
-            <span class="metric-label">Tidak Ada di CEISA</span>
-            <span class="metric-badge badge-unmatched">Perlu Cek Dokumen</span>
-          </div>
-          <div class="metric-val" id="valUnmatchedIt">0</div>
-          <div class="metric-desc">
-            Dokumen di IT Inventory yang jenis BC-nya sudah diunggah namun nomor daftarnya tidak ada di CEISA.
-          </div>
+        <div class="results-actions">
+          <button type="button" class="btn btn-secondary" onclick="switchView('upload')">Ganti File</button>
+          <a href="/api/export-excel" class="btn btn-primary" id="btnDownloadExcel">Ekspor Excel</a>
         </div>
       </div>
 
-      <!-- Focused Table Section (Full Width, Sticky Header, Natural Height) -->
-      <div class="table-section">
-        <div class="table-controls">
-          <div class="table-current-title" id="tableHeading">Dokumen yang Harus Diinput ke IT Inventory</div>
-          <div class="table-controls-right">
-            <select id="pageSizeSelect" class="page-size-select" onchange="onPageSizeChange(this.value)" aria-label="Jumlah baris per halaman">
-              <option value="20" selected>20 / hal</option>
-              <option value="50">50 / hal</option>
-              <option value="100">100 / hal</option>
-              <option value="0">Semua</option>
-            </select>
-            <input type="text" class="search-input" id="tableSearch" placeholder="Cari nomor daftar, kode barang, entitas..." onkeyup="onSearchInput()">
-          </div>
-        </div>
+      <div class="tab-strip" id="resultTabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" id="tabNeedAdd" data-tab="needAdd" onclick="setTab('needAdd')">
+          <span>Belum Diinput</span>
+          <span class="tab-count num" id="valNeedAdd">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabDiscrepancy" data-tab="discrepancy" onclick="setTab('discrepancy')">
+          <span>Selisih Item</span>
+          <span class="tab-count num" id="valDiscrepancy">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabWaiting" data-tab="waiting" onclick="setTab('waiting')">
+          <span>Menunggu CEISA</span>
+          <span class="tab-count num" id="valWaiting">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tabUnmatchedIt" data-tab="unmatchedIt" onclick="setTab('unmatchedIt')">
+          <span>Tidak Ada di CEISA</span>
+          <span class="tab-count num" id="valUnmatchedIt">0</span>
+        </button>
+      </div>
 
-        <div class="filter-bar" id="discrepancyFilters">
-          <button type="button" class="filter-chip active" data-filter="all" onclick="setDiscrepancyFilter('all')">Semua</button>
-          <button type="button" class="filter-chip" data-filter="ITEM_PERLU_DITAMBAH" onclick="setDiscrepancyFilter('ITEM_PERLU_DITAMBAH')">Tidak Ditemukan di IT</button>
-          <button type="button" class="filter-chip" data-filter="ITEM_TIDAK_ADA_DI_CEISA" onclick="setDiscrepancyFilter('ITEM_TIDAK_ADA_DI_CEISA')">Tidak Ada di CEISA</button>
-          <button type="button" class="filter-chip" data-filter="qty" onclick="setDiscrepancyFilter('qty')">Selisih Qty</button>
-          <button type="button" class="filter-chip" data-filter="nilai" onclick="setDiscrepancyFilter('nilai')">Selisih Nilai</button>
-          <button type="button" class="filter-chip" data-filter="satuan" onclick="setDiscrepancyFilter('satuan')">Beda Satuan</button>
+      <div class="toolbar">
+        <input type="text" class="search-input" id="tableSearch" placeholder="Cari no. daftar, kode, barang, entitas..." oninput="onSearchInput()">
+        <div class="toolbar-right">
+          <select id="bcFilterSelect" class="ctrl-select" onchange="onBcFilterChange(this.value)" aria-label="Filter jenis dokumen BC">
+            <option value="all">Semua BC</option>
+          </select>
+          <select id="discrepancyFilterSelect" class="ctrl-select" style="display: none;" onchange="setDiscrepancyFilter(this.value)" aria-label="Filter status selisih">
+            <option value="all">Semua Status</option>
+            <option value="ITEM_PERLU_DITAMBAH">Tidak Ditemukan di IT</option>
+            <option value="ITEM_TIDAK_ADA_DI_CEISA">Tidak Ada di CEISA</option>
+            <option value="qty">Selisih Qty</option>
+            <option value="nilai">Selisih Nilai</option>
+            <option value="satuan">Beda Satuan</option>
+          </select>
+          <select id="sortSelect" class="ctrl-select" onchange="onSortChange(this.value)" aria-label="Urutkan baris">
+            <option value="default">Urutan Default</option>
+            <option value="doc_asc">No. Daftar (A–Z)</option>
+            <option value="date_desc">Tanggal Terbaru</option>
+            <option value="date_asc">Tanggal Terlama</option>
+            <option value="delta_nilai_desc" class="sort-discrepancy-only">Selisih Nilai Terbesar</option>
+            <option value="delta_qty_desc" class="sort-discrepancy-only">Selisih Qty Terbesar</option>
+          </select>
         </div>
+      </div>
 
-        <!-- Table 1: Dokumen Belum Diinput -->
+      <div class="table-frame" id="tableFrame">
+        <!-- Table 1: Belum Diinput -->
         <table id="tblNeedAdd">
           <colgroup>
             <col style="width: 52px;">
-            <col style="width: 18%;">
-            <col style="width: 27%;">
-            <col style="width: 20%;">
-            <col style="width: 18%;">
-            <col style="width: 12%;">
-          </colgroup>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Dokumen Pabean</th>
-              <th>Nomor Aju &amp; Pemasok / Penerima</th>
-              <th>Kuantitas</th>
-              <th>Total Nilai</th>
-              <th style="text-align: right;">Detail</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-
-        <!-- Table 2: Selisih Item (CEISA vs IT Inventory) -->
-        <table id="tblDiscrepancy" style="display: none;">
-          <colgroup>
-            <col style="width: 52px;">
-            <col style="width: 13%;">
-            <col style="width: 20%;">
-            <col style="width: 13%;">
-            <col style="width: 16%;">
-            <col style="width: 16%;">
-            <col style="width: 18%;">
+            <col style="width: 19%;">
+            <col>
+            <col style="width: 15%;">
+            <col style="width: 19%;">
+            <col style="width: 36px;">
           </colgroup>
           <thead>
             <tr>
               <th>No</th>
               <th>Dokumen</th>
-              <th>Kode &amp; Nama Barang</th>
+              <th>Pemasok / Penerima &amp; No. Aju</th>
+              <th>Kuantitas</th>
+              <th>Total Nilai</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <!-- Table 2: Selisih Item -->
+        <table id="tblDiscrepancy" style="display: none;">
+          <colgroup>
+            <col style="width: 52px;">
+            <col style="width: 14%;">
+            <col style="width: 21%;">
+            <col style="width: 14%;">
+            <col style="width: 15%;">
+            <col style="width: 15%;">
+            <col>
+          </colgroup>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Dokumen</th>
+              <th>Barang</th>
               <th>Status</th>
               <th>CEISA</th>
               <th>IT Inventory</th>
@@ -1203,82 +1091,92 @@
         <table id="tblWaiting" style="display: none;">
           <colgroup>
             <col style="width: 52px;">
-            <col style="width: 19%;">
-            <col style="width: 24%;">
+            <col style="width: 18%;">
+            <col>
             <col style="width: 15%;">
-            <col style="width: 15%;">
+            <col style="width: 13%;">
             <col style="width: 22%;">
+            <col style="width: 36px;">
           </colgroup>
           <thead>
             <tr>
               <th>No</th>
-              <th>Dokumen Pabean</th>
+              <th>Dokumen</th>
               <th>Pemasok / Penerima</th>
               <th>No. Bukti / BPB</th>
               <th>Kuantitas</th>
-              <th>Status Flag</th>
+              <th>Keterangan</th>
+              <th></th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
 
-        <!-- Table 4: Dokumen IT Inventory Tidak Ditemukan di CEISA -->
+        <!-- Table 4: Tidak Ada di CEISA -->
         <table id="tblUnmatchedIt" style="display: none;">
           <colgroup>
             <col style="width: 52px;">
+            <col style="width: 17%;">
+            <col>
+            <col style="width: 14%;">
             <col style="width: 16%;">
-            <col style="width: 21%;">
-            <col style="width: 13%;">
-            <col style="width: 15%;">
-            <col style="width: 23%;">
-            <col style="width: 10%;">
+            <col style="width: 22%;">
+            <col style="width: 36px;">
           </colgroup>
           <thead>
             <tr>
               <th>No</th>
-              <th>Dokumen IT Inv</th>
+              <th>Dokumen IT</th>
               <th>Pemasok / Penerima</th>
               <th>No. Bukti / BPB</th>
-              <th>Kuantitas &amp; Nilai</th>
-              <th>Rekomendasi</th>
-              <th style="text-align: right;">Detail</th>
+              <th>Qty &amp; Nilai</th>
+              <th>Keterangan</th>
+              <th></th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
 
-        <!-- Pagination Bar -->
         <div class="pagination-bar">
-          <div id="pageInfo">Menampilkan 0 data</div>
-          <div class="pagination-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btnPrev" onclick="changePage(-1)">Sebelumnya</button>
-            <span id="pageCurrent" style="font-weight: 600; padding: 0 0.5rem;">Halaman 1</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="btnNext" onclick="changePage(1)">Selanjutnya</button>
+          <div class="pagination-left">
+            <span class="num" id="pageInfo">0 data</span>
+            <select id="pageSizeSelect" class="ctrl-select ctrl-select-sm" onchange="onPageSizeChange(this.value)" aria-label="Baris per halaman">
+              <option value="20" selected>20 / hal</option>
+              <option value="50">50 / hal</option>
+              <option value="100">100 / hal</option>
+              <option value="0">Semua</option>
+            </select>
+          </div>
+          <div class="pagination-right">
+            <button type="button" class="btn btn-secondary page-btn" id="btnPrev" onclick="changePage(-1)">&lsaquo; Sebelumnya</button>
+            <span class="num" id="pageCurrent">Hal 1 / 1</span>
+            <button type="button" class="btn btn-secondary page-btn" id="btnNext" onclick="changePage(1)">Selanjutnya &rsaquo;</button>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 
-  <!-- Modal Detail Item -->
-  <div class="modal-overlay" id="itemModal" onclick="if (event.target === this) closeModal()">
-    <div class="modal-box">
-      <div class="modal-header">
+  <!-- Slide-Over Detail Item Drawer -->
+  <div class="drawer-overlay" id="detailDrawer" onclick="if (event.target === this) closeDrawer('detailDrawer')">
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-header">
         <div>
-          <h3 id="modalTitle" style="font-size: 1rem; font-weight: 700;">Detail Item Barang</h3>
-          <p id="modalSub" style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Dokumen Pabean CEISA</p>
+          <h3 class="drawer-title" id="drawerTitle">Detail Dokumen</h3>
+          <p class="drawer-sub" id="drawerSub"></p>
         </div>
-        <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup modal">&times;</button>
+        <button type="button" class="drawer-close" onclick="closeDrawer('detailDrawer')" aria-label="Tutup panel">&times;</button>
       </div>
-      <div class="modal-body">
-        <table id="tblModal">
+      <div class="drawer-meta-strip num" id="drawerMeta"></div>
+      <div class="drawer-body">
+        <table id="tblDrawer">
           <colgroup>
-            <col style="width: 56px;">
+            <col style="width: 76px;">
             <col style="width: 20%;">
-            <col style="width: 32%;">
+            <col>
             <col style="width: 11%;">
-            <col style="width: 13%;">
-            <col style="width: 16%;">
+            <col style="width: 12%;">
+            <col style="width: 18%;">
           </colgroup>
           <thead>
             <tr>
@@ -1286,114 +1184,105 @@
               <th>Kode Barang</th>
               <th>Uraian Barang</th>
               <th>Satuan</th>
-              <th>Quantity</th>
+              <th>Qty</th>
               <th>Nilai</th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-    </div>
+    </aside>
+  </div>
+
+  <!-- On-Demand Panduan Drawer -->
+  <div class="drawer-overlay" id="guideDrawer" onclick="if (event.target === this) closeDrawer('guideDrawer')">
+    <aside class="drawer-panel drawer-narrow" role="dialog" aria-modal="true" aria-labelledby="guideDrawerTitle">
+      <div class="drawer-header">
+        <div>
+          <h3 class="drawer-title" id="guideDrawerTitle">Panduan Singkat</h3>
+          <p class="drawer-sub">Syarat file &amp; cakupan rekonsiliasi</p>
+        </div>
+        <button type="button" class="drawer-close" onclick="closeDrawer('guideDrawer')" aria-label="Tutup panduan">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="guide-section">
+          <h4>Cakupan Dokumen</h4>
+          <ul class="guide-list">
+            <li class="guide-row">
+              <span class="guide-label">Masuk</span>
+              <span><span class="guide-code">BC 4.0</span> <span class="guide-code">BC 2.7</span> <span class="guide-code">BC 2.3</span></span>
+            </li>
+            <li class="guide-row">
+              <span class="guide-label">Keluar</span>
+              <span><span class="guide-code">BC 4.1</span> <span class="guide-code">BC 3.0</span> <span class="guide-code">BC 2.7</span> <span class="guide-code">BC 2.5</span></span>
+            </li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h4>Aturan Upload</h4>
+          <ul class="guide-list">
+            <li>Gunakan rentang tanggal yang sama antara CEISA (<span class="guide-code">.xlsx</span>) dan IT Inventory (<span class="guide-code">.xls</span>).</li>
+            <li>Pisahkan proses dokumen <strong>Masuk</strong> dan <strong>Keluar</strong> pada batch yang berbeda.</li>
+            <li>File CEISA wajib memiliki sheet <span class="guide-code">HEADER</span>, <span class="guide-code">BARANG</span>, dan <span class="guide-code">ENTITAS</span> (batas total <span class="guide-code">100 MB</span>).</li>
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h4>Toleransi Pencocokan</h4>
+          <ul class="guide-list">
+            <li>Pencocokan berdasarkan No. Daftar, Kode Barang, Satuan, Quantity (toleransi <span class="guide-code">0.0001</span>), dan Nilai (toleransi <span class="guide-code">100</span>).</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- Loading Overlay -->
   <div class="loading-overlay" id="loadingOverlay">
     <div class="spinner"></div>
-    <div style="font-size: 0.875rem; font-weight: 600; color: #0f172a;" id="loadingMsg">Memproses Rekonsiliasi...</div>
+    <div class="loading-msg" id="loadingMsg">Memproses rekonsiliasi...</div>
+    <div class="loading-sub" id="loadingSub"></div>
   </div>
 
-  <!-- Floating Back-to-Top Button -->
-  <button type="button" class="back-to-top" id="btnBackToTop" onclick="scrollToTop()" aria-label="Kembali ke atas">
-    &uarr; Ke Atas
-  </button>
-
-  <footer>
-    daijo-ceisa-matcher
-  </footer>
-
   <script>
+    const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+
     let selectedDirection = null;
+    let pendingDirection = null;
     let ceisaFiles = [];
     let itFiles = [];
     let reconResult = null;
-    let currentView = 'welcome';
-    let lastNonWelcomeView = 'upload';
-
-    function switchView(view) {
-      if (currentView !== 'welcome') {
-        lastNonWelcomeView = currentView;
-      }
-      currentView = view;
-      document.getElementById('welcomeView').style.display = (view === 'welcome') ? 'block' : 'none';
-      document.getElementById('uploadView').style.display = (view === 'upload') ? 'block' : 'none';
-      document.getElementById('resultsView').style.display = (view === 'results') ? 'block' : 'none';
-      document.getElementById('btnGuide').style.display = (view === 'welcome') ? 'none' : 'inline-flex';
-      document.getElementById('btnBackToResults').style.display =
-        (view === 'welcome' && reconResult) ? 'inline-flex' : 'none';
-      window.scrollTo({ top: 0 });
-      updateBackToTopVisibility();
-    }
-
-    function openGuide() {
-      switchView('welcome');
-    }
-
-    function startFromWelcome() {
-      switchView('upload');
-    }
-
-    function backToResults() {
-      if (reconResult) {
-        switchView('results');
-      } else {
-        switchView('upload');
-      }
-    }
-
-    function selectDirection(dir) {
-      if (selectedDirection && selectedDirection !== dir && (ceisaFiles.length > 0 || itFiles.length > 0)) {
-        const confirmed = confirm('Mengganti jenis IT Inventory akan mengosongkan file yang sudah dipilih. Lanjutkan?');
-        if (!confirmed) return;
-        clearFiles('ceisa');
-        clearFiles('it');
-      }
-
-      selectedDirection = dir;
-      const isMasuk = (dir === 'masuk');
-      document.getElementById('dirMasuk').classList.toggle('active', isMasuk);
-      document.getElementById('dirKeluar').classList.toggle('active', !isMasuk);
-      document.getElementById('dirMasuk').setAttribute('aria-pressed', String(isMasuk));
-      document.getElementById('dirKeluar').setAttribute('aria-pressed', String(!isMasuk));
-      document.getElementById('uploadContainer').classList.remove('locked');
-
-      if (isMasuk) {
-        document.getElementById('uploadStepLabel').innerText = 'Langkah 2 • Unggah File CEISA & IT Inventory (Pemasukan / Masuk)';
-        document.getElementById('ceisaZoneDesc').innerText = 'Dokumen CEISA Masuk: BC 4.0, BC 2.7, BC 2.3';
-        document.getElementById('itZoneTitle').innerText = 'File IT Inventory Masuk (.xls)';
-        document.getElementById('itZoneDesc').innerText = 'Laporan Pemasukan Barang per Dokumen Pabean';
-      } else {
-        document.getElementById('uploadStepLabel').innerText = 'Langkah 2 • Unggah File CEISA & IT Inventory (Pengeluaran / Keluar)';
-        document.getElementById('ceisaZoneDesc').innerText = 'Dokumen CEISA Keluar: BC 4.1, BC 3.0, BC 2.7, BC 2.5';
-        document.getElementById('itZoneTitle').innerText = 'File IT Inventory Keluar (.xls)';
-        document.getElementById('itZoneDesc').innerText = 'Laporan Pengeluaran Barang per Dokumen Pabean';
-      }
-      checkCanSubmit();
-    }
-
     let activeTab = 'needAdd';
     let currentPage = 1;
     let pageSize = 20;
     let discrepancyFilter = 'all';
+    let bcFilter = 'all';
+    let sortMode = 'default';
     let filteredList = [];
 
-    function escapeHtml(val) {
-      if (val === null || val === undefined) return '';
-      return String(val)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    const TAB_CONFIG = {
+      needAdd: { tabId: 'tabNeedAdd', tableId: 'tblNeedAdd', sourceKey: 'perlu_ditambah_docs' },
+      discrepancy: { tabId: 'tabDiscrepancy', tableId: 'tblDiscrepancy', sourceKey: 'perlu_diperbaiki_items' },
+      waiting: { tabId: 'tabWaiting', tableId: 'tblWaiting', sourceKey: 'menunggu_ceisa_docs' },
+      unmatchedIt: { tabId: 'tabUnmatchedIt', tableId: 'tblUnmatchedIt', sourceKey: 'unmatched_it_docs' },
+    };
+
+    /* Safe DOM Helper (zero innerHTML usage) */
+    function el(tag, opts = {}, ...children) {
+      const node = document.createElement(tag);
+      if (opts.className) node.className = opts.className;
+      if (opts.attrs) {
+        Object.entries(opts.attrs).forEach(([k, v]) => {
+          if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+        });
+      }
+      if (opts.on) {
+        Object.entries(opts.on).forEach(([evt, fn]) => node.addEventListener(evt, fn));
+      }
+      children.flat().forEach(ch => {
+        if (ch === null || ch === undefined || ch === false) return;
+        node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
+      });
+      return node;
     }
 
     function formatNumber(num) {
@@ -1406,9 +1295,88 @@
       return Number(num).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
+    function formatBytes(bytes) {
+      if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    /* Inline Banner */
+    function showBanner(msg, type = 'info') {
+      const banner = document.getElementById('appBanner');
+      banner.className = `banner visible banner-${type}`;
+      document.getElementById('appBannerMsg').textContent = msg;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearBanner() {
+      const banner = document.getElementById('appBanner');
+      banner.className = 'banner';
+      document.getElementById('appBannerMsg').textContent = '';
+    }
+
+    /* View Navigation */
+    function switchView(view) {
+      if (view === 'results' && !reconResult) return;
+      clearBanner();
+      const isResults = (view === 'results');
+      document.getElementById('uploadView').style.display = isResults ? 'none' : 'block';
+      document.getElementById('resultsView').style.display = isResults ? 'block' : 'none';
+      document.getElementById('appMain').classList.toggle('is-wide', isResults);
+      window.scrollTo({ top: 0 });
+    }
+
+    /* Direction & File Staging */
+    function requestDirectionSwitch(dir) {
+      if (selectedDirection === dir) return;
+      if (selectedDirection && (ceisaFiles.length > 0 || itFiles.length > 0)) {
+        pendingDirection = dir;
+        const label = dir === 'masuk' ? 'Masuk' : 'Keluar';
+        document.getElementById('dirSwitchMsg').textContent =
+          `Beralih ke mode ${label} akan mengosongkan file yang sudah dipilih.`;
+        document.getElementById('dirSwitchBanner').classList.add('visible');
+        return;
+      }
+      applyDirection(dir);
+    }
+
+    function confirmDirectionSwitch() {
+      if (!pendingDirection) return;
+      const target = pendingDirection;
+      pendingDirection = null;
+      document.getElementById('dirSwitchBanner').classList.remove('visible');
+      clearFiles('ceisa');
+      clearFiles('it');
+      applyDirection(target);
+    }
+
+    function cancelDirectionSwitch() {
+      pendingDirection = null;
+      document.getElementById('dirSwitchBanner').classList.remove('visible');
+    }
+
+    function applyDirection(dir) {
+      selectedDirection = dir;
+      pendingDirection = null;
+      document.getElementById('dirSwitchBanner').classList.remove('visible');
+
+      const isMasuk = (dir === 'masuk');
+      document.getElementById('dirMasuk').classList.toggle('active', isMasuk);
+      document.getElementById('dirKeluar').classList.toggle('active', !isMasuk);
+      document.getElementById('dirMasuk').setAttribute('aria-pressed', String(isMasuk));
+      document.getElementById('dirKeluar').setAttribute('aria-pressed', String(!isMasuk));
+
+      document.getElementById('dirScopeHint').textContent = isMasuk
+        ? 'Mode Masuk aktif · CEISA: BC 4.0, BC 2.7, BC 2.3'
+        : 'Mode Keluar aktif · CEISA: BC 4.1, BC 3.0, BC 2.7, BC 2.5';
+      document.getElementById('itZoneTitle').textContent = isMasuk
+        ? 'IT Inventory (Pemasukan)'
+        : 'IT Inventory (Pengeluaran)';
+
+      checkCanSubmit();
+    }
+
     function resetFileInput(type) {
-      const inputId = type === 'ceisa' ? 'inputCeisa' : 'inputIt';
-      const input = document.getElementById(inputId);
+      const input = document.getElementById(type === 'ceisa' ? 'inputCeisa' : 'inputIt');
       if (input) input.value = '';
     }
 
@@ -1427,14 +1395,25 @@
 
     function handleFileChange(type, fileList, inputEl) {
       const expectedExt = type === 'ceisa' ? '.xlsx' : '.xls';
+      const label = type === 'ceisa' ? 'CEISA' : 'IT Inventory';
       const allFiles = Array.from(fileList);
-      const validFiles = allFiles.filter(f => f.name.toLowerCase().endsWith(expectedExt));
-      const invalidFiles = allFiles.filter(f => !f.name.toLowerCase().endsWith(expectedExt));
 
+      const lockFiles = allFiles.filter(f => f.name.startsWith('~$'));
+      const nonLockFiles = allFiles.filter(f => !f.name.startsWith('~$'));
+      const validFiles = nonLockFiles.filter(f => f.name.toLowerCase().endsWith(expectedExt));
+      const invalidFiles = nonLockFiles.filter(f => !f.name.toLowerCase().endsWith(expectedExt));
+
+      const warnings = [];
+      if (lockFiles.length > 0) {
+        warnings.push(`File kunci sementara Excel (~$) dilewati: ${lockFiles.map(f => f.name).join(', ')}`);
+      }
       if (invalidFiles.length > 0) {
-        const label = type === 'ceisa' ? 'CEISA' : 'IT Inventory';
-        const names = invalidFiles.map(f => f.name).join(', ');
-        alert(`File ${label} harus berekstensi ${expectedExt}. File dilewati: ${names}`);
+        warnings.push(`File ${label} harus berekstensi ${expectedExt}. Dilewati: ${invalidFiles.map(f => f.name).join(', ')}`);
+      }
+      if (warnings.length > 0) {
+        showBanner(warnings.join(' | '), 'warning');
+      } else {
+        clearBanner();
       }
 
       if (validFiles.length > 0) {
@@ -1451,34 +1430,41 @@
     }
 
     function renderFiles(containerId, list, type) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = '';
-      if (list.length > 0) {
-        el.style.display = 'block';
-        const hdr = document.createElement('div');
-        hdr.className = 'file-list-header';
-        hdr.innerHTML = `
-          <span>${list.length} file dipilih</span>
-          <button type="button" class="file-clear" onclick="clearFiles('${type}')">Kosongkan</button>
-        `;
-        el.appendChild(hdr);
-
-        const itemsBox = document.createElement('div');
-        itemsBox.className = 'file-list-items';
-        list.forEach((f, idx) => {
-          const safeName = escapeHtml(f.name);
-          const div = document.createElement('div');
-          div.className = 'file-item';
-          div.innerHTML = `
-            <span class="file-name" title="${safeName}">${safeName} <span style="color:#64748b; font-weight:normal;">(${(f.size/1024).toFixed(1)} KB)</span></span>
-            <button type="button" class="file-remove" onclick="removeFile('${type}', ${idx})">Hapus</button>
-          `;
-          itemsBox.appendChild(div);
-        });
-        el.appendChild(itemsBox);
-      } else {
-        el.style.display = 'none';
+      const container = document.getElementById(containerId);
+      container.replaceChildren();
+      if (list.length === 0) {
+        container.style.display = 'none';
+        return;
       }
+
+      container.style.display = 'block';
+      const totalSize = list.reduce((sum, f) => sum + f.size, 0);
+
+      const head = el('div', { className: 'file-list-head' },
+        el('span', { className: 'num' }, `${list.length} file (${formatBytes(totalSize)})`),
+        el('button', {
+          type: 'button',
+          className: 'file-list-clear',
+          attrs: { type: 'button' },
+          on: { click: (e) => { e.stopPropagation(); clearFiles(type); } }
+        }, 'Kosongkan')
+      );
+
+      const rowsBox = el('div', { className: 'file-list-rows' });
+      list.forEach((f, idx) => {
+        rowsBox.appendChild(el('div', { className: 'file-row' },
+          el('span', { className: 'file-row-name', attrs: { title: f.name } }, f.name),
+          el('span', { className: 'file-row-size num' }, formatBytes(f.size)),
+          el('button', {
+            className: 'file-row-del',
+            attrs: { type: 'button', 'aria-label': `Hapus ${f.name}` },
+            on: { click: (e) => { e.stopPropagation(); removeFile(type, idx); } }
+          }, '\u00d7')
+        ));
+      });
+
+      container.appendChild(head);
+      container.appendChild(rowsBox);
     }
 
     function removeFile(type, idx) {
@@ -1505,34 +1491,53 @@
       checkCanSubmit();
     }
 
+    function updateBatchMeter() {
+      const all = [...ceisaFiles, ...itFiles];
+      const totalBytes = all.reduce((sum, f) => sum + f.size, 0);
+      const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+      const meter = document.getElementById('batchMeter');
+      meter.textContent = `${all.length} file \u00b7 ${mb} MB / 100 MB`;
+      meter.classList.toggle('warn', totalBytes > MAX_UPLOAD_BYTES * 0.8 && totalBytes <= MAX_UPLOAD_BYTES);
+      meter.classList.toggle('over', totalBytes > MAX_UPLOAD_BYTES);
+      return totalBytes;
+    }
+
     function checkCanSubmit() {
+      const totalBytes = updateBatchMeter();
       const btn = document.getElementById('btnRun');
-      btn.disabled = (!selectedDirection || ceisaFiles.length === 0 || itFiles.length === 0);
+      btn.disabled = (!selectedDirection || ceisaFiles.length === 0 || itFiles.length === 0 || totalBytes > MAX_UPLOAD_BYTES);
+      if (totalBytes > MAX_UPLOAD_BYTES) {
+        showBanner('Total ukuran file melebihi batas 100 MB.', 'error');
+      }
     }
 
     async function submitReconciliation() {
       if (!selectedDirection) {
-        alert("Harap pilih jenis IT Inventory (Masuk atau Keluar) terlebih dahulu.");
+        showBanner('Pilih mode Masuk atau Keluar terlebih dahulu.', 'warning');
         return;
       }
       if (ceisaFiles.length === 0 || itFiles.length === 0) {
-        alert("Harap pilih minimal 1 file CEISA dan 1 file IT Inventory.");
+        showBanner('Unggah minimal 1 file CEISA (.xlsx) dan 1 file IT Inventory (.xls).', 'warning');
         return;
       }
 
-      showLoading("Sedang menganalisis dokumen pabean...");
+      clearBanner();
+      showLoading('Memproses rekonsiliasi...', `${ceisaFiles.length} file CEISA dan ${itFiles.length} file IT Inventory`);
       const fd = new FormData();
       fd.append('direction', selectedDirection);
       ceisaFiles.forEach(f => fd.append('ceisa_files', f));
       itFiles.forEach(f => fd.append('it_files', f));
 
+      const stageTimer = setTimeout(() => {
+        const sub = document.getElementById('loadingSub');
+        if (sub) sub.textContent = 'Mencocokkan nomor daftar, barang, quantity, dan nilai...';
+      }, 600);
+
       try {
-        const res = await fetch('/api/upload-and-reconcile', {
-          method: 'POST',
-          body: fd
-        });
+        const res = await fetch('/api/upload-and-reconcile', { method: 'POST', body: fd });
+        clearTimeout(stageTimer);
         if (!res.ok) {
-          let errMsg = "Gagal memproses file";
+          let errMsg = 'Gagal memproses file';
           const errText = await res.text();
           try {
             const parsed = JSON.parse(errText);
@@ -1546,104 +1551,107 @@
         reconResult = data;
         if (data.job_id) {
           const btnDl = document.getElementById('btnDownloadExcel');
-          if (btnDl) {
-            btnDl.href = `/api/export-excel?job_id=${encodeURIComponent(data.job_id)}`;
-          }
+          if (btnDl) btnDl.href = `/api/export-excel?job_id=${encodeURIComponent(data.job_id)}`;
         }
         hideLoading();
         showResults(data);
       } catch (err) {
+        clearTimeout(stageTimer);
         hideLoading();
-        alert("Gagal melakukan rekonsiliasi: " + err.message);
+        showBanner(`Gagal melakukan rekonsiliasi: ${err.message}`, 'error');
       }
     }
 
-    const TAB_CONFIG = {
-      needAdd: {
-        cardId: 'cardNeedAdd',
-        tableId: 'tblNeedAdd',
-        heading: 'Dokumen CEISA yang Harus Diinput ke IT Inventory',
-        sourceKey: 'perlu_ditambah_docs',
-      },
-      discrepancy: {
-        cardId: 'cardDiscrepancy',
-        tableId: 'tblDiscrepancy',
-        heading: 'Item Barang yang Mengalami Selisih (Qty, Nilai, atau Satuan)',
-        sourceKey: 'perlu_diperbaiki_items',
-      },
-      waiting: {
-        cardId: 'cardWaiting',
-        tableId: 'tblWaiting',
-        heading: 'Dokumen IT Inventory yang Menunggu File CEISA',
-        sourceKey: 'menunggu_ceisa_docs',
-      },
-      unmatchedIt: {
-        cardId: 'cardUnmatchedIt',
-        tableId: 'tblUnmatchedIt',
-        heading: 'Dokumen IT Inventory yang Nomornya Tidak Ditemukan di CEISA',
-        sourceKey: 'unmatched_it_docs',
-      },
-    };
-
+    /* Results Rendering */
     function showResults(data) {
       switchView('results');
 
       const s = data.summary;
-      const modeText = s.direction && s.direction !== 'AUTO' ? `Mode: ${s.direction} • ` : '';
-      document.getElementById('resMetaInfo').innerText =
-        `${modeText}${s.total_ceisa_docs} Dokumen CEISA diperiksa • Keselarasan: ${s.accuracy_rate}% Cocok (${s.matched_docs_count} Dokumen)`;
+      const modeTag = document.getElementById('resModeTag');
+      if (s.direction && s.direction !== 'AUTO') {
+        modeTag.textContent = s.direction;
+        modeTag.classList.add('visible');
+      } else {
+        modeTag.textContent = '';
+        modeTag.classList.remove('visible');
+      }
 
-      document.getElementById('valNeedAdd').innerText = formatNumber(s.perlu_ditambah_docs_count);
-      document.getElementById('valDiscrepancy').innerText = formatNumber(s.perlu_diperbaiki_items_count);
-      document.getElementById('valWaiting').innerText = formatNumber(s.menunggu_ceisa_docs_count);
-      document.getElementById('valUnmatchedIt').innerText = formatNumber(s.unmatched_it_docs_count);
+      const parts = [
+        `${s.accuracy_rate}% selaras`,
+        `${formatNumber(s.matched_docs_count)}/${formatNumber(s.total_ceisa_docs)} dok cocok`,
+        `${formatNumber(s.matched_items_count)}/${formatNumber(s.total_ceisa_items)} item cocok`,
+      ];
+      if (s.timestamp) parts.push(s.timestamp);
+      document.getElementById('resSummaryLine').textContent = parts.join(' \u00b7 ');
 
-      const waitingExample = s.direction === 'KELUAR' ? 'BC 2.7 / BC 3.0 / BC 2.5' : 'BC 2.3 / BC 2.7';
-      document.getElementById('descWaiting').innerText =
-        `Dokumen internal yang jenisnya belum diunggah file CEISA pembandingnya (misal ${waitingExample}).`;
+      document.getElementById('valNeedAdd').textContent = formatNumber(s.perlu_ditambah_docs_count);
+      document.getElementById('valDiscrepancy').textContent = formatNumber(s.perlu_diperbaiki_items_count);
+      document.getElementById('valWaiting').textContent = formatNumber(s.menunggu_ceisa_docs_count);
+      document.getElementById('valUnmatchedIt').textContent = formatNumber(s.unmatched_it_docs_count);
 
       setTab('needAdd');
     }
 
-    function backToUpload() {
-      switchView('upload');
+    function populateBcFilter(rawList) {
+      const sel = document.getElementById('bcFilterSelect');
+      sel.replaceChildren();
+      sel.appendChild(el('option', { attrs: { value: 'all' } }, 'Semua BC'));
+      const types = Array.from(new Set(rawList.map(x => x.doc_type).filter(Boolean))).sort();
+      types.forEach(t => {
+        sel.appendChild(el('option', { attrs: { value: t } }, t));
+      });
+      bcFilter = 'all';
+      sel.value = 'all';
     }
 
     function setTab(tabName) {
       activeTab = tabName;
       currentPage = 1;
       discrepancyFilter = 'all';
+      sortMode = 'default';
+      document.getElementById('sortSelect').value = 'default';
+      document.getElementById('discrepancyFilterSelect').value = 'all';
+      document.getElementById('discrepancyFilterSelect').style.display = (tabName === 'discrepancy') ? 'inline-block' : 'none';
 
-      document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#resultTabs .tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isTarget);
+        btn.setAttribute('aria-selected', String(isTarget));
+      });
       Object.values(TAB_CONFIG).forEach(cfg => {
         document.getElementById(cfg.tableId).style.display = 'none';
       });
-      document.getElementById('discrepancyFilters').style.display = (tabName === 'discrepancy') ? 'flex' : 'none';
-      document.querySelectorAll('#discrepancyFilters .filter-chip').forEach(chip => {
-        const isAll = chip.dataset.filter === 'all';
-        chip.classList.toggle('active', isAll);
-        chip.setAttribute('aria-pressed', String(isAll));
+      document.querySelectorAll('.sort-discrepancy-only').forEach(opt => {
+        const hideOpt = (tabName !== 'discrepancy');
+        opt.hidden = hideOpt;
+        opt.disabled = hideOpt;
       });
 
       const cfg = TAB_CONFIG[tabName];
       if (cfg) {
-        document.getElementById(cfg.cardId).classList.add('active');
         document.getElementById(cfg.tableId).style.display = 'table';
-        document.getElementById('tableHeading').innerText = cfg.heading;
       }
 
       document.getElementById('tableSearch').value = '';
+      populateBcFilter(getSourceList());
       applyFilterAndRender();
     }
 
     function setDiscrepancyFilter(filterVal) {
       discrepancyFilter = filterVal;
       currentPage = 1;
-      document.querySelectorAll('#discrepancyFilters .filter-chip').forEach(chip => {
-        const active = chip.dataset.filter === filterVal;
-        chip.classList.toggle('active', active);
-        chip.setAttribute('aria-pressed', String(active));
-      });
+      applyFilterAndRender();
+    }
+
+    function onBcFilterChange(val) {
+      bcFilter = val;
+      currentPage = 1;
+      applyFilterAndRender();
+    }
+
+    function onSortChange(val) {
+      sortMode = val;
+      currentPage = 1;
       applyFilterAndRender();
     }
 
@@ -1654,6 +1662,18 @@
     }
 
     function onSearchInput() {
+      currentPage = 1;
+      applyFilterAndRender();
+    }
+
+    function resetTableFilters() {
+      document.getElementById('tableSearch').value = '';
+      bcFilter = 'all';
+      document.getElementById('bcFilterSelect').value = 'all';
+      sortMode = 'default';
+      document.getElementById('sortSelect').value = 'default';
+      discrepancyFilter = 'all';
+      document.getElementById('discrepancyFilterSelect').value = 'all';
       currentPage = 1;
       applyFilterAndRender();
     }
@@ -1701,7 +1721,11 @@
 
     function applyFilterAndRender() {
       const q = document.getElementById('tableSearch').value.toLowerCase().trim();
-      let list = getSourceList();
+      let list = [...getSourceList()];
+
+      if (bcFilter !== 'all') {
+        list = list.filter(item => item.doc_type === bcFilter);
+      }
 
       if (activeTab === 'discrepancy' && discrepancyFilter !== 'all') {
         list = list.filter(item => {
@@ -1714,6 +1738,18 @@
 
       if (q) {
         list = list.filter(item => getSearchableText(item).includes(q));
+      }
+
+      if (sortMode === 'doc_asc') {
+        list.sort((a, b) => String(a.nomor_daftar || '').localeCompare(String(b.nomor_daftar || '')));
+      } else if (sortMode === 'date_desc') {
+        list.sort((a, b) => String(b.tanggal_daftar || '').localeCompare(String(a.tanggal_daftar || '')));
+      } else if (sortMode === 'date_asc') {
+        list.sort((a, b) => String(a.tanggal_daftar || '').localeCompare(String(b.tanggal_daftar || '')));
+      } else if (sortMode === 'delta_nilai_desc') {
+        list.sort((a, b) => Math.abs(Number(b.delta_nilai || 0)) - Math.abs(Number(a.delta_nilai || 0)));
+      } else if (sortMode === 'delta_qty_desc') {
+        list.sort((a, b) => Math.abs(Number(b.delta_qty || 0)) - Math.abs(Number(a.delta_qty || 0)));
       }
 
       filteredList = list;
@@ -1731,17 +1767,13 @@
       const endIdx = Math.min(startIdx + effectiveSize, total);
       const pageData = filteredList.slice(startIdx, endIdx);
 
-      // Update Pagination Bar
-      if (total === 0) {
-        document.getElementById('pageInfo').innerText = 'Tidak ada data ditemukan';
-      } else {
-        document.getElementById('pageInfo').innerText = `Menampilkan ${startIdx + 1} - ${endIdx} dari ${total} data`;
-      }
-      document.getElementById('pageCurrent').innerText = `Halaman ${currentPage} dari ${totalPages}`;
+      document.getElementById('pageInfo').textContent = total === 0
+        ? '0 data'
+        : `${startIdx + 1}\u2013${endIdx} dari ${total} data`;
+      document.getElementById('pageCurrent').textContent = `Hal ${currentPage} / ${totalPages}`;
       document.getElementById('btnPrev').disabled = (currentPage <= 1);
       document.getElementById('btnNext').disabled = (currentPage >= totalPages);
 
-      // Render Table Rows
       if (activeTab === 'needAdd') {
         renderNeedAddRows(pageData, startIdx);
       } else if (activeTab === 'discrepancy') {
@@ -1756,119 +1788,159 @@
     function changePage(delta) {
       currentPage += delta;
       renderCurrentTablePage();
-      const tableSec = document.querySelector('.table-section');
-      if (tableSec) {
-        tableSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const frame = document.getElementById('tableFrame');
+      if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderEmptyRow(tbody, colspan, defaultMsg) {
+      const hasActiveFilter = (
+        document.getElementById('tableSearch').value.trim() !== '' ||
+        bcFilter !== 'all' ||
+        (activeTab === 'discrepancy' && discrepancyFilter !== 'all')
+      );
+      const td = el('td', { className: 'empty-cell', attrs: { colspan } });
+      if (hasActiveFilter) {
+        td.appendChild(el('div', {}, 'Tidak ada baris yang cocok dengan filter atau pencarian.'));
+        td.appendChild(el('div', { className: 'empty-actions' },
+          el('button', {
+            className: 'btn-link',
+            attrs: { type: 'button' },
+            on: { click: resetTableFilters }
+          }, 'Reset filter')
+        ));
+      } else {
+        td.textContent = defaultMsg;
       }
+      tbody.appendChild(el('tr', {}, td));
+    }
+
+    function makeDocCell(docType, nomorDaftar, tanggalDaftar) {
+      return el('td', {},
+        el('span', { className: 'bc-tag' }, docType || '-'),
+        el('div', { className: 'mono cell-main' }, nomorDaftar || '-'),
+        el('div', { className: 'cell-sub num' }, tanggalDaftar || '-')
+      );
+    }
+
+    function bindClickableRow(tr, globalIdx) {
+      tr.className = 'clickable-row';
+      tr.setAttribute('tabindex', '0');
+      tr.addEventListener('click', () => openDrawer(globalIdx));
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDrawer(globalIdx);
+        }
+      });
     }
 
     function renderNeedAddRows(rows, startIdx) {
       const tbody = document.querySelector('#tblNeedAdd tbody');
-      tbody.innerHTML = '';
+      tbody.replaceChildren();
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2.5rem; color:#64748b;">Tidak ada dokumen yang perlu ditambah.</td></tr>`;
+        renderEmptyRow(tbody, 6, 'Semua dokumen CEISA sudah dicatat.');
         return;
       }
       rows.forEach((d, i) => {
         const globalIdx = startIdx + i;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${globalIdx + 1}</td>
-          <td>
-            <span class="doc-type-badge">${escapeHtml(d.doc_type)}</span>
-            <div class="mono" style="font-weight:600;">No. ${escapeHtml(d.nomor_daftar || '-')}</div>
-            <div class="cell-subtext">${escapeHtml(d.tanggal_daftar || '-')}</div>
-          </td>
-          <td>
-            <div style="font-weight:500;">${escapeHtml(d.entitas || '-')}</div>
-            <div class="cell-subtext mono">${escapeHtml(d.nomor_aju)}</div>
-          </td>
-          <td>
-            <div><strong>${formatNumber(d.total_qty)}</strong></div>
-            <div class="cell-subtext">${d.total_items} jenis barang</div>
-          </td>
-          <td>
-            <div>${escapeHtml(d.valuta || 'IDR')} ${formatCurrency(d.total_nilai)}</div>
-          </td>
-          <td style="text-align: right;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="showItemDetail(${globalIdx})">
-              Lihat Item
-            </button>
-          </td>
-        `;
+        const tr = el('tr', {},
+          el('td', { className: 'num' }, globalIdx + 1),
+          makeDocCell(d.doc_type, d.nomor_daftar, d.tanggal_daftar),
+          el('td', {},
+            el('div', { className: 'cell-main' }, d.entitas || '-'),
+            el('div', { className: 'cell-sub mono' }, d.nomor_aju || '-')
+          ),
+          el('td', { className: 'num' },
+            el('div', { className: 'cell-main' }, formatNumber(d.total_qty)),
+            el('div', { className: 'cell-sub' }, `${d.total_items} item`)
+          ),
+          el('td', { className: 'num' }, `${d.valuta || 'IDR'} ${formatCurrency(d.total_nilai)}`),
+          el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
+        );
+        bindClickableRow(tr, globalIdx);
         tbody.appendChild(tr);
       });
     }
 
-    function renderSideComparison(itm) {
-      const valuta = escapeHtml(itm.valuta || 'IDR');
+    function buildSideRow(label, value) {
+      return el('div', { className: 'side-row' },
+        el('span', { className: 'side-label' }, `${label}: `),
+        el('strong', {}, value)
+      );
+    }
+
+    function renderComparisonCells(itm) {
+      const valuta = itm.valuta || 'IDR';
+      const ceisaTd = el('td', { className: 'num' });
+      const itTd = el('td', { className: 'num' });
+
       if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
-        const ceisaHtml = `
-          <div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_ceisa)}</strong></div>
-          <div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_ceisa || '-')}</strong></div>
-          <div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_ceisa)}</strong></div>
-        `;
-        return { ceisaHtml, itHtml: '<span class="side-missing">Tidak tercatat</span>' };
+        ceisaTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_ceisa)));
+        ceisaTd.appendChild(buildSideRow('Satuan', itm.satuan_ceisa || '-'));
+        ceisaTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_ceisa)}`));
+        itTd.appendChild(el('span', { className: 'side-missing' }, 'Tidak tercatat'));
+        return { ceisaTd, itTd };
       }
 
       if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
-        const itHtml = `
-          <div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_it)}</strong></div>
-          <div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_it || '-')}</strong></div>
-          <div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_it)}</strong></div>
-        `;
-        return { ceisaHtml: '<span class="side-missing">Tidak tercatat</span>', itHtml };
+        ceisaTd.appendChild(el('span', { className: 'side-missing' }, 'Tidak tercatat'));
+        itTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_it)));
+        itTd.appendChild(buildSideRow('Satuan', itm.satuan_it || '-'));
+        itTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_it)}`));
+        return { ceisaTd, itTd };
       }
 
       const fields = getDiffFields(itm);
-      const ceisaParts = [];
-      const itParts = [];
-
       if (fields.includes('qty')) {
-        ceisaParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_ceisa)}</strong></div>`);
-        itParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_it)}</strong></div>`);
+        ceisaTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_ceisa)));
+        itTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_it)));
       }
       if (fields.includes('nilai')) {
-        ceisaParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_ceisa)}</strong></div>`);
-        itParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_it)}</strong></div>`);
+        ceisaTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_ceisa)}`));
+        itTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_it)}`));
       }
       if (fields.includes('satuan')) {
-        ceisaParts.push(`<div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_ceisa || '-')}</strong></div>`);
-        itParts.push(`<div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_it || '-')}</strong></div>`);
+        ceisaTd.appendChild(buildSideRow('Satuan', itm.satuan_ceisa || '-'));
+        itTd.appendChild(buildSideRow('Satuan', itm.satuan_it || '-'));
       }
-
-      return { ceisaHtml: ceisaParts.join(''), itHtml: itParts.join('') };
+      return { ceisaTd, itTd };
     }
 
-    function renderRecommendationCell(itm) {
+    function buildRecommendationCell(itm) {
+      const td = el('td');
+
       if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
-        const kode = escapeHtml(itm.kode_barang || '-');
-        const noDaftar = escapeHtml(itm.nomor_daftar || '-');
-        return `
-          <div class="rec-row">
-            <span class="rec-delta rec-delta-plus">+ Tambah</span>
-            <span class="rec-action">Input <span class="mono" style="font-weight:600; color:#0f172a;">${kode}</span> ke dokumen <span class="mono">${noDaftar}</span> di IT</span>
-          </div>
-        `;
+        td.appendChild(el('div', { className: 'rec-row' },
+          el('span', { className: 'rec-delta rec-delta-plus' }, '+ Tambah'),
+          el('span', { className: 'rec-action' },
+            'Input ',
+            el('span', { className: 'mono', attrs: { style: 'font-weight:600; color:#18181b;' } }, itm.kode_barang || '-'),
+            ' ke dok ',
+            el('span', { className: 'mono' }, itm.nomor_daftar || '-')
+          )
+        ));
+        return td;
       }
 
       if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
-        const kode = escapeHtml(itm.kode_barang || '-');
-        return `
-          <div class="rec-row">
-            <span class="rec-delta rec-delta-minus">Periksa</span>
-            <span class="rec-action"><span class="mono" style="font-weight:600; color:#0f172a;">${kode}</span> tidak tercantum di CEISA</span>
-          </div>
-        `;
+        td.appendChild(el('div', { className: 'rec-row' },
+          el('span', { className: 'rec-delta rec-delta-minus' }, 'Periksa'),
+          el('span', { className: 'rec-action' },
+            el('span', { className: 'mono', attrs: { style: 'font-weight:600; color:#18181b;' } }, itm.kode_barang || '-'),
+            ' tidak ada di CEISA'
+          )
+        ));
+        return td;
       }
 
       if (itm.kategori !== 'SELISIH_QTY_NILAI') {
-        return `<div class="cell-subtext" style="margin-top:0;">${escapeHtml(itm.rekomendasi || '-')}</div>`;
+        td.appendChild(el('div', { className: 'cell-sub' }, itm.rekomendasi || '-'));
+        return td;
       }
 
       const fields = getDiffFields(itm);
-      const valuta = escapeHtml(itm.valuta || 'IDR');
-      const parts = [];
+      const valuta = itm.valuta || 'IDR';
+      let rendered = 0;
 
       if (fields.includes('qty')) {
         const delta = Number(itm.delta_qty || 0);
@@ -1876,7 +1948,12 @@
         const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
         const sign = delta < 0 ? '-' : '+';
         const action = delta < 0 ? `Tambah ${formatNumber(absVal)} di IT` : `Kurangi ${formatNumber(absVal)} di IT`;
-        parts.push(`<div class="rec-row"><span class="rec-label">Qty:</span> <span class="rec-delta ${deltaClass}">${sign}${formatNumber(absVal)}</span> <span class="rec-action">(${action})</span></div>`);
+        td.appendChild(el('div', { className: 'rec-row' },
+          el('span', { className: 'rec-label' }, 'Qty:'),
+          el('span', { className: `rec-delta ${deltaClass}` }, `${sign}${formatNumber(absVal)}`),
+          el('span', { className: 'rec-action' }, `(${action})`)
+        ));
+        rendered++;
       }
 
       if (fields.includes('nilai')) {
@@ -1885,215 +1962,223 @@
         const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
         const sign = delta < 0 ? '-' : '+';
         const action = delta < 0 ? 'Tambah di IT' : 'Kurangi di IT';
-        parts.push(`<div class="rec-row"><span class="rec-label">Nilai:</span> <span class="rec-delta ${deltaClass}">${sign}${valuta} ${formatCurrency(absVal)}</span> <span class="rec-action">(${action})</span></div>`);
+        td.appendChild(el('div', { className: 'rec-row' },
+          el('span', { className: 'rec-label' }, 'Nilai:'),
+          el('span', { className: `rec-delta ${deltaClass}` }, `${sign}${valuta} ${formatCurrency(absVal)}`),
+          el('span', { className: 'rec-action' }, `(${action})`)
+        ));
+        rendered++;
       }
 
       if (fields.includes('satuan')) {
-        parts.push(`<div class="rec-row"><span class="rec-label">Satuan:</span> <span class="mono" style="font-weight:600;">${escapeHtml(itm.satuan_it || '-')} &rarr; ${escapeHtml(itm.satuan_ceisa || '-')}</span></div>`);
+        td.appendChild(el('div', { className: 'rec-row' },
+          el('span', { className: 'rec-label' }, 'Satuan:'),
+          el('span', { className: 'mono', attrs: { style: 'font-weight:600;' } },
+            `${itm.satuan_it || '-'} \u2192 ${itm.satuan_ceisa || '-'}`)
+        ));
+        rendered++;
       }
 
-      if (parts.length === 0) {
-        return `<div class="cell-subtext" style="margin-top:0;">${escapeHtml(itm.rekomendasi || '-')}</div>`;
+      if (rendered === 0) {
+        td.appendChild(el('div', { className: 'cell-sub' }, itm.rekomendasi || '-'));
       }
-      return parts.join('');
+      return td;
     }
 
     function renderDiscrepancyRows(rows, startIdx) {
       const tbody = document.querySelector('#tblDiscrepancy tbody');
-      tbody.innerHTML = '';
+      tbody.replaceChildren();
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2.5rem; color:#64748b;">Tidak ada selisih item yang ditemukan.</td></tr>`;
+        renderEmptyRow(tbody, 7, 'Tidak ada selisih item.');
         return;
       }
       rows.forEach((itm, i) => {
         const globalIdx = startIdx + i;
-        const badgeClass = itm.kategori === 'SELISIH_QTY_NILAI' ? 'status-warning' : 'status-danger';
-        const { ceisaHtml, itHtml } = renderSideComparison(itm);
+        const dotClass = itm.kategori === 'SELISIH_QTY_NILAI' ? 'dot-amber' : 'dot-red';
+        const { ceisaTd, itTd } = renderComparisonCells(itm);
 
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${globalIdx + 1}</td>
-          <td>
-            <span class="doc-type-badge">${escapeHtml(itm.doc_type)}</span>
-            <div class="mono" style="font-weight:600;">No. ${escapeHtml(itm.nomor_daftar)}</div>
-            <div class="cell-subtext">${escapeHtml(itm.tanggal_daftar || '-')}</div>
-          </td>
-          <td>
-            <div class="mono" style="font-weight:600;">${escapeHtml(itm.kode_barang)}</div>
-            <div class="cell-subtext">${escapeHtml(itm.nama_barang || '-')}</div>
-          </td>
-          <td>
-            <span class="status-pill ${badgeClass}">${escapeHtml(itm.status_badge)}</span>
-          </td>
-          <td>${ceisaHtml}</td>
-          <td>${itHtml}</td>
-          <td>${renderRecommendationCell(itm)}</td>
-        `;
+        const tr = el('tr', {},
+          el('td', { className: 'num' }, globalIdx + 1),
+          makeDocCell(itm.doc_type, itm.nomor_daftar, itm.tanggal_daftar),
+          el('td', {},
+            el('div', { className: 'mono cell-main' }, itm.kode_barang || '-'),
+            el('div', { className: 'cell-sub' }, itm.nama_barang || '-')
+          ),
+          el('td', {},
+            el('span', { className: 'status-inline' },
+              el('span', { className: `dot ${dotClass}` }),
+              el('span', {}, itm.status_badge || '-')
+            )
+          ),
+          ceisaTd,
+          itTd,
+          buildRecommendationCell(itm)
+        );
         tbody.appendChild(tr);
       });
     }
 
     function renderWaitingRows(rows, startIdx) {
       const tbody = document.querySelector('#tblWaiting tbody');
-      tbody.innerHTML = '';
+      tbody.replaceChildren();
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2.5rem; color:#64748b;">Tidak ada dokumen yang menunggu file CEISA.</td></tr>`;
+        renderEmptyRow(tbody, 7, 'Tidak ada dokumen yang menunggu file CEISA.');
         return;
       }
       rows.forEach((d, i) => {
         const globalIdx = startIdx + i;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${globalIdx + 1}</td>
-          <td>
-            <span class="doc-type-badge">${escapeHtml(d.doc_type)}</span>
-            <div class="mono" style="font-weight:600;">No. ${escapeHtml(d.nomor_daftar)}</div>
-            <div class="cell-subtext">${escapeHtml(d.tanggal_daftar || '-')}</div>
-          </td>
-          <td>
-            <div>${escapeHtml(d.entitas || '-')}</div>
-          </td>
-          <td>
-            <div class="mono">${escapeHtml(d.bpb_no || '-')}</div>
-            <div class="cell-subtext">${escapeHtml(d.direction)}</div>
-          </td>
-          <td>
-            <div><strong>${formatNumber(d.total_qty)}</strong></div>
-            <div class="cell-subtext">${d.total_items} item</div>
-          </td>
-          <td>
-            <span class="status-pill status-waiting" style="margin-bottom:0.25rem;">${escapeHtml(d.flag)}</span>
-            <div class="cell-subtext" style="margin-top:0;">${escapeHtml(d.rekomendasi)}</div>
-          </td>
-        `;
+        const tr = el('tr', {},
+          el('td', { className: 'num' }, globalIdx + 1),
+          makeDocCell(d.doc_type, d.nomor_daftar, d.tanggal_daftar),
+          el('td', {}, d.entitas || '-'),
+          el('td', {},
+            el('div', { className: 'mono' }, d.bpb_no || '-'),
+            el('div', { className: 'cell-sub' }, d.direction || '')
+          ),
+          el('td', { className: 'num' },
+            el('div', { className: 'cell-main' }, formatNumber(d.total_qty)),
+            el('div', { className: 'cell-sub' }, `${d.total_items} item`)
+          ),
+          el('td', {},
+            el('span', { className: 'status-inline' },
+              el('span', { className: 'dot dot-purple' }),
+              el('span', {}, d.flag || 'Menunggu CEISA')
+            ),
+            el('div', { className: 'cell-sub' }, d.rekomendasi || '')
+          ),
+          el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
+        );
+        bindClickableRow(tr, globalIdx);
         tbody.appendChild(tr);
       });
     }
 
     function renderUnmatchedItRows(rows, startIdx) {
       const tbody = document.querySelector('#tblUnmatchedIt tbody');
-      tbody.innerHTML = '';
+      tbody.replaceChildren();
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2.5rem; color:#64748b;">Semua dokumen IT Inventory ditemukan di CEISA.</td></tr>`;
+        renderEmptyRow(tbody, 7, 'Semua dokumen IT Inventory ditemukan di CEISA.');
         return;
       }
       rows.forEach((d, i) => {
         const globalIdx = startIdx + i;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${globalIdx + 1}</td>
-          <td>
-            <span class="doc-type-badge">${escapeHtml(d.doc_type)}</span>
-            <div class="mono" style="font-weight:600;">No. ${escapeHtml(d.nomor_daftar || '-')}</div>
-            <div class="cell-subtext">${escapeHtml(d.tanggal_daftar || '-')}</div>
-          </td>
-          <td>
-            <div>${escapeHtml(d.entitas || '-')}</div>
-          </td>
-          <td>
-            <div class="mono">${escapeHtml(d.bpb_no || '-')}</div>
-            <div class="cell-subtext">${escapeHtml(d.direction)}</div>
-          </td>
-          <td>
-            <div><strong>${formatNumber(d.total_qty)}</strong> (${d.total_items} item)</div>
-            <div class="cell-subtext">${escapeHtml(d.valuta || 'IDR')} ${formatCurrency(d.total_nilai)}</div>
-          </td>
-          <td>
-            <span class="status-pill status-unmatched" style="margin-bottom:0.25rem;">Tidak Ada di CEISA</span>
-            <div class="cell-subtext" style="margin-top:0;">${escapeHtml(d.rekomendasi || '-')}</div>
-          </td>
-          <td style="text-align: right;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="showItemDetail(${globalIdx})">
-              Lihat Item
-            </button>
-          </td>
-        `;
+        const tr = el('tr', {},
+          el('td', { className: 'num' }, globalIdx + 1),
+          makeDocCell(d.doc_type, d.nomor_daftar, d.tanggal_daftar),
+          el('td', {}, d.entitas || '-'),
+          el('td', {},
+            el('div', { className: 'mono' }, d.bpb_no || '-'),
+            el('div', { className: 'cell-sub' }, d.direction || '')
+          ),
+          el('td', { className: 'num' },
+            el('div', { className: 'cell-main' }, `${formatNumber(d.total_qty)} (${d.total_items} item)`),
+            el('div', { className: 'cell-sub' }, `${d.valuta || 'IDR'} ${formatCurrency(d.total_nilai)}`)
+          ),
+          el('td', {},
+            el('span', { className: 'status-inline' },
+              el('span', { className: 'dot dot-orange' }),
+              el('span', {}, 'Tidak Ada di CEISA')
+            ),
+            el('div', { className: 'cell-sub' }, d.rekomendasi || '-')
+          ),
+          el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
+        );
+        bindClickableRow(tr, globalIdx);
         tbody.appendChild(tr);
       });
     }
 
-    function showItemDetail(globalIdx) {
+    /* Drawers */
+    function openDrawer(globalIdx) {
       const doc = filteredList[globalIdx];
       if (!doc || !doc.items) return;
 
-      document.getElementById('modalTitle').innerText = `${doc.doc_type} No. Daftar ${doc.nomor_daftar || '-'}`;
-      const subPrefix = doc.nomor_aju ? `Nomor Aju: ${doc.nomor_aju}` : `No. Bukti/BPB: ${doc.bpb_no || '-'}`;
-      document.getElementById('modalSub').innerText = `${subPrefix} • Pemasok/Penerima: ${doc.entitas || '-'}`;
+      document.getElementById('drawerTitle').textContent = `${doc.doc_type} \u00b7 No. Daftar ${doc.nomor_daftar || '-'}`;
+      const subPrefix = doc.nomor_aju ? `No. Aju: ${doc.nomor_aju}` : `No. Bukti/BPB: ${doc.bpb_no || '-'}`;
+      document.getElementById('drawerSub').textContent = `${subPrefix} \u00b7 ${doc.entitas || '-'}`;
 
-      const tbody = document.querySelector('#tblModal tbody');
-      tbody.innerHTML = '';
+      const metaStrip = document.getElementById('drawerMeta');
+      metaStrip.replaceChildren(
+        el('span', {}, 'Tanggal: ', el('strong', {}, doc.tanggal_daftar || '-')),
+        el('span', {}, 'Total Item: ', el('strong', {}, formatNumber(doc.total_items))),
+        el('span', {}, 'Total Qty: ', el('strong', {}, formatNumber(doc.total_qty))),
+        el('span', {}, 'Total Nilai: ', el('strong', {}, `${doc.valuta || 'IDR'} ${formatCurrency(doc.total_nilai)}`))
+      );
 
+      const tbody = document.querySelector('#tblDrawer tbody');
+      tbody.replaceChildren();
       doc.items.forEach(itm => {
         const seriOrRow = itm.seri_barang || (itm.row ? `Baris ${itm.row}` : '-');
         const kode = itm.kode_barang || itm.item_code || '-';
         const nama = itm.nama_barang || itm.item_name || '-';
         const satuan = itm.satuan || itm.unit || '-';
         const valuta = itm.valuta || doc.valuta || 'IDR';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${escapeHtml(seriOrRow)}</td>
-          <td class="mono"><strong>${escapeHtml(kode)}</strong></td>
-          <td>${escapeHtml(nama)}</td>
-          <td>${escapeHtml(satuan)}</td>
-          <td><strong>${formatNumber(itm.qty)}</strong></td>
-          <td>${escapeHtml(valuta)} ${formatCurrency(itm.nilai)}</td>
-        `;
-        tbody.appendChild(tr);
+        tbody.appendChild(el('tr', {},
+          el('td', { className: 'num' }, seriOrRow),
+          el('td', { className: 'mono' }, el('strong', {}, kode)),
+          el('td', {}, nama),
+          el('td', {}, satuan),
+          el('td', { className: 'num' }, el('strong', {}, formatNumber(itm.qty))),
+          el('td', { className: 'num' }, `${valuta} ${formatCurrency(itm.nilai)}`)
+        ));
       });
 
-      document.getElementById('itemModal').style.display = 'flex';
+      document.getElementById('detailDrawer').classList.add('open');
     }
 
-    function closeModal() {
-      document.getElementById('itemModal').style.display = 'none';
+    function openGuideDrawer() {
+      document.getElementById('guideDrawer').classList.add('open');
     }
 
-    function showLoading(msg) {
-      document.getElementById('loadingMsg').innerText = msg;
+    function closeDrawer(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showLoading(msg, sub = '') {
+      document.getElementById('loadingMsg').textContent = msg;
+      document.getElementById('loadingSub').textContent = sub;
       document.getElementById('loadingOverlay').style.display = 'flex';
     }
+
     function hideLoading() {
       document.getElementById('loadingOverlay').style.display = 'none';
     }
 
-    // Drag and Drop listeners
     function setupDrag(id, type) {
-      const el = document.getElementById(id);
-      el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
-      el.addEventListener('dragleave', () => { el.classList.remove('dragover'); });
-      el.addEventListener('drop', (e) => {
+      const zone = document.getElementById(id);
+      const promptEl = document.getElementById(type === 'ceisa' ? 'dzCeisaPrompt' : 'dzItPrompt');
+      const defaultPrompt = promptEl.textContent;
+
+      zone.addEventListener('dragover', (e) => {
         e.preventDefault();
-        el.classList.remove('dragover');
+        zone.classList.add('dragover');
+        promptEl.textContent = 'Lepas file untuk menambahkan';
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('dragover');
+        promptEl.textContent = defaultPrompt;
+      });
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        promptEl.textContent = defaultPrompt;
         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
           handleFileChange(type, e.dataTransfer.files);
         }
       });
     }
 
-    function scrollToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function updateBackToTopVisibility() {
-      const btn = document.getElementById('btnBackToTop');
-      if (!btn) return;
-      btn.classList.toggle('visible', window.scrollY > 300);
-    }
-
-    window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        const modal = document.getElementById('itemModal');
-        if (modal && modal.style.display === 'flex') {
-          closeModal();
-        }
+        closeDrawer('detailDrawer');
+        closeDrawer('guideDrawer');
       }
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       setupDrag('dzCeisa', 'ceisa');
       setupDrag('dzIt', 'it');
-      updateBackToTopVisibility();
+      switchView('upload');
     });
   </script>
 </body>
