@@ -732,13 +732,14 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                     rep_itm = c_info["items"][0]
                     perlu_diperbaiki_items.append({
                         "kategori": "ITEM_PERLU_DITAMBAH",
-                        "status_badge": "Item Kurang di IT Inventory",
+                        "status_badge": "Item Tidak Ditemukan di IT Inventory",
                         "doc_type": dtype,
                         "nomor_aju": c_hdr["nomor_aju"],
                         "nomor_daftar": c_hdr["nomor_daftar"],
                         "tanggal_daftar": c_hdr["tanggal_daftar"],
                         "kode_barang": rep_itm["kode_barang"],
                         "nama_barang": rep_itm["nama_barang"],
+                        "valuta": c_hdr.get("valuta", "IDR"),
                         "satuan_ceisa": rep_itm["satuan"],
                         "satuan_it": "-",
                         "qty_ceisa": c_info["qty"],
@@ -747,6 +748,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "nilai_ceisa": c_info["nilai"],
                         "nilai_it": 0.0,
                         "delta_nilai": -c_info["nilai"],
+                        "diff_fields": [],
                         "rekomendasi": f"Tambahkan item barang {code} ke dokumen {c_hdr['nomor_daftar']} di IT Inventory.",
                     })
                 elif i_info and not c_info:
@@ -761,6 +763,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "tanggal_daftar": c_hdr["tanggal_daftar"],
                         "kode_barang": rep_itm["item_code"],
                         "nama_barang": rep_itm["item_name"],
+                        "valuta": rep_itm.get("valuta") or c_hdr.get("valuta") or "IDR",
                         "satuan_ceisa": "-",
                         "satuan_it": rep_itm["unit"],
                         "qty_ceisa": 0.0,
@@ -769,6 +772,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "nilai_ceisa": 0.0,
                         "nilai_it": i_info["nilai"],
                         "delta_nilai": i_info["nilai"],
+                        "diff_fields": [],
                         "rekomendasi": f"Periksa item {code}; tidak tercantum pada persetujuan pabean CEISA.",
                     })
                 else:
@@ -802,6 +806,15 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             badge_parts.append("Satuan")
                         badge = "Beda Satuan" if badge_parts == ["Satuan"] else "Selisih " + " & ".join(badge_parts)
 
+                        diff_fields = [
+                            name
+                            for name, active in (
+                                ("qty", is_qty_diff),
+                                ("nilai", is_nilai_diff),
+                                ("satuan", is_unit_diff),
+                            )
+                            if active
+                        ]
                         perlu_diperbaiki_items.append({
                             "kategori": "SELISIH_QTY_NILAI",
                             "status_badge": badge,
@@ -811,6 +824,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             "tanggal_daftar": c_hdr["tanggal_daftar"],
                             "kode_barang": c_rep["kode_barang"],
                             "nama_barang": c_rep["nama_barang"] or i_rep["item_name"],
+                            "valuta": c_hdr.get("valuta") or i_rep.get("valuta") or "IDR",
                             "satuan_ceisa": c_rep["satuan"],
                             "satuan_it": i_rep["unit"],
                             "qty_ceisa": c_info["qty"],
@@ -819,6 +833,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             "nilai_ceisa": c_info["nilai"],
                             "nilai_it": i_info["nilai"],
                             "delta_nilai": delta_nilai,
+                            "diff_fields": diff_fields,
                             "rekomendasi": " & ".join(reasons) + ". Sesuaikan data IT Inventory dengan dokumen persetujuan CEISA.",
                         })
                     else:
@@ -961,7 +976,7 @@ def export_reconciliation_xlsx(results, output_path):
 
     # Sheet 3: Perlu Diperbaiki (Selisih Qty & Nilai)
     fix_rows = [
-        ["NO", "JENIS DOK", "NOMOR DAFTAR", "TGL DAFTAR", "NOMOR AJU", "KODE BARANG", "URAIAN / NAMA BARANG", "SATUAN CEISA", "SATUAN IT", "QTY CEISA", "QTY IT INVENTORY", "SELISIH QTY (DELTA)", "NILAI CEISA", "NILAI IT INVENTORY", "SELISIH NILAI (DELTA)", "STATUS / REKOMENDASI"]
+        ["NO", "JENIS DOK", "NOMOR DAFTAR", "TGL DAFTAR", "NOMOR AJU", "KODE BARANG", "URAIAN / NAMA BARANG", "STATUS", "SATUAN CEISA", "SATUAN IT", "QTY CEISA", "QTY IT INVENTORY", "SELISIH QTY (DELTA)", "VALUTA", "NILAI CEISA", "NILAI IT INVENTORY", "SELISIH NILAI (DELTA)", "REKOMENDASI"]
     ]
     for idx, itm in enumerate(results["perlu_diperbaiki_items"], 1):
         fix_rows.append([
@@ -972,11 +987,13 @@ def export_reconciliation_xlsx(results, output_path):
             itm["nomor_aju"],
             itm["kode_barang"],
             itm["nama_barang"],
+            itm["status_badge"],
             itm["satuan_ceisa"],
             itm["satuan_it"],
             itm["qty_ceisa"],
             itm["qty_it"],
             itm["delta_qty"],
+            itm.get("valuta", "IDR"),
             itm["nilai_ceisa"],
             itm["nilai_it"],
             itm["delta_nilai"],

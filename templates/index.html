@@ -67,7 +67,7 @@
 
     main {
       flex: 1;
-      max-width: 1200px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 2rem;
       width: 100%;
@@ -522,7 +522,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      overflow: hidden;
+      overflow: clip;
     }
     .table-controls {
       padding: 1rem 1.25rem;
@@ -533,6 +533,14 @@
       gap: 1rem;
       flex-wrap: wrap;
       background: #ffffff;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .table-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      flex-wrap: wrap;
     }
     .table-current-title {
       font-size: 0.9375rem;
@@ -550,8 +558,50 @@
     .search-input:focus {
       border-color: var(--accent);
     }
+    .page-size-select {
+      padding: 0.4rem 0.6rem;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      background: #ffffff;
+      color: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+    .page-size-select:focus {
+      border-color: var(--accent);
+    }
+    .filter-bar {
+      padding: 0.625rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: none;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .filter-chip {
+      border: 1px solid var(--border-dark);
+      background: #ffffff;
+      color: #475569;
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover {
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    .filter-chip.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
 
-    /* Table element - Clean & Responsive, No Horizontal Scroll */
+    /* Table element - Clean & Responsive, Sticky Header */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -568,6 +618,72 @@
       font-size: 0.6875rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
+    }
+    .table-section thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f8fafc;
+      box-shadow: inset 0 -1px 0 var(--border);
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+    .status-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .status-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .side-row {
+      margin-bottom: 0.2rem;
+    }
+    .side-row:last-child {
+      margin-bottom: 0;
+    }
+    .side-label {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+    .side-missing {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+    .back-to-top {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-dark);
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .back-to-top:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .back-to-top.visible {
+      display: inline-flex;
     }
     td {
       padding: 0.75rem;
@@ -916,13 +1032,28 @@
         </div>
       </div>
 
-      <!-- Focused Table Section (Full Width, No Nested Height Limit) -->
+      <!-- Focused Table Section (Full Width, Sticky Header, Natural Height) -->
       <div class="table-section">
         <div class="table-controls">
           <div class="table-current-title" id="tableHeading">Dokumen yang Harus Diinput ke IT Inventory</div>
-          <div>
+          <div class="table-controls-right">
+            <select id="pageSizeSelect" class="page-size-select" onchange="onPageSizeChange(this.value)" aria-label="Jumlah baris per halaman">
+              <option value="20" selected>20 / hal</option>
+              <option value="50">50 / hal</option>
+              <option value="100">100 / hal</option>
+              <option value="0">Semua</option>
+            </select>
             <input type="text" class="search-input" id="tableSearch" placeholder="Cari nomor daftar, kode barang, entitas..." onkeyup="onSearchInput()">
           </div>
+        </div>
+
+        <div class="filter-bar" id="discrepancyFilters">
+          <button type="button" class="filter-chip active" data-filter="all" onclick="setDiscrepancyFilter('all')">Semua</button>
+          <button type="button" class="filter-chip" data-filter="ITEM_PERLU_DITAMBAH" onclick="setDiscrepancyFilter('ITEM_PERLU_DITAMBAH')">Tidak Ditemukan di IT</button>
+          <button type="button" class="filter-chip" data-filter="ITEM_TIDAK_ADA_DI_CEISA" onclick="setDiscrepancyFilter('ITEM_TIDAK_ADA_DI_CEISA')">Tidak Ada di CEISA</button>
+          <button type="button" class="filter-chip" data-filter="qty" onclick="setDiscrepancyFilter('qty')">Selisih Qty</button>
+          <button type="button" class="filter-chip" data-filter="nilai" onclick="setDiscrepancyFilter('nilai')">Selisih Nilai</button>
+          <button type="button" class="filter-chip" data-filter="satuan" onclick="setDiscrepancyFilter('satuan')">Beda Satuan</button>
         </div>
 
         <!-- Table 1: Dokumen Belum Diinput -->
@@ -948,24 +1079,26 @@
           <tbody></tbody>
         </table>
 
-        <!-- Table 2: Selisih Qty & Nilai -->
+        <!-- Table 2: Selisih Item (CEISA vs IT Inventory) -->
         <table id="tblDiscrepancy" style="display: none;">
           <colgroup>
-            <col style="width: 5%;">
-            <col style="width: 18%;">
-            <col style="width: 25%;">
+            <col style="width: 4%;">
+            <col style="width: 13%;">
+            <col style="width: 20%;">
+            <col style="width: 13%;">
+            <col style="width: 16%;">
             <col style="width: 17%;">
             <col style="width: 17%;">
-            <col style="width: 18%;">
           </colgroup>
           <thead>
             <tr>
               <th>No</th>
               <th>Dokumen</th>
-              <th>Kode & Nama Barang</th>
-              <th>Quantity (CEISA vs IT)</th>
-              <th>Nilai (CEISA vs IT)</th>
-              <th>Keterangan Selisih</th>
+              <th>Kode &amp; Nama Barang</th>
+              <th>Status</th>
+              <th>CEISA</th>
+              <th>IT Inventory</th>
+              <th>Rekomendasi</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -1047,6 +1180,11 @@
     <div style="font-size: 0.875rem; font-weight: 600; color: #0f172a;" id="loadingMsg">Memproses Rekonsiliasi...</div>
   </div>
 
+  <!-- Floating Back-to-Top Button -->
+  <button type="button" class="back-to-top" id="btnBackToTop" onclick="scrollToTop()" aria-label="Kembali ke atas">
+    &uarr; Ke Atas
+  </button>
+
   <footer>
     daijo-ceisa-matcher
   </footer>
@@ -1110,8 +1248,19 @@
 
     let activeTab = 'needAdd';
     let currentPage = 1;
-    const pageSize = 20;
+    let pageSize = 20;
+    let discrepancyFilter = 'all';
     let filteredList = [];
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     function formatNumber(num) {
       if (num === null || num === undefined) return '0';
@@ -1151,10 +1300,11 @@
       if (list.length > 0) {
         el.style.display = 'block';
         list.forEach((f, idx) => {
+          const safeName = escapeHtml(f.name);
           const div = document.createElement('div');
           div.className = 'file-item';
           div.innerHTML = `
-            <span class="file-name" title="${f.name}">${f.name} <span style="color:#64748b; font-weight:normal;">(${(f.size/1024).toFixed(1)} KB)</span></span>
+            <span class="file-name" title="${safeName}">${safeName} <span style="color:#64748b; font-weight:normal;">(${(f.size/1024).toFixed(1)} KB)</span></span>
             <button type="button" class="file-remove" onclick="removeFile('${type}', ${idx})">Hapus</button>
           `;
           el.appendChild(div);
@@ -1250,11 +1400,16 @@
     function setTab(tabName) {
       activeTab = tabName;
       currentPage = 1;
+      discrepancyFilter = 'all';
 
       document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
       document.getElementById('tblNeedAdd').style.display = 'none';
       document.getElementById('tblDiscrepancy').style.display = 'none';
       document.getElementById('tblWaiting').style.display = 'none';
+      document.getElementById('discrepancyFilters').style.display = (tabName === 'discrepancy') ? 'flex' : 'none';
+      document.querySelectorAll('#discrepancyFilters .filter-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.filter === 'all');
+      });
 
       if (tabName === 'needAdd') {
         document.getElementById('cardNeedAdd').classList.add('active');
@@ -1274,6 +1429,21 @@
       applyFilterAndRender();
     }
 
+    function setDiscrepancyFilter(filterVal) {
+      discrepancyFilter = filterVal;
+      currentPage = 1;
+      document.querySelectorAll('#discrepancyFilters .filter-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.dataset.filter === filterVal);
+      });
+      applyFilterAndRender();
+    }
+
+    function onPageSizeChange(val) {
+      pageSize = parseInt(val, 10) || 0;
+      currentPage = 1;
+      renderCurrentTablePage();
+    }
+
     function onSearchInput() {
       currentPage = 1;
       applyFilterAndRender();
@@ -1287,30 +1457,47 @@
       return [];
     }
 
+    function getDiffFields(itm) {
+      if (Array.isArray(itm.diff_fields) && itm.diff_fields.length > 0) {
+        return itm.diff_fields;
+      }
+      const fields = [];
+      if (Math.abs(Number(itm.delta_qty || 0)) > 0.0001) fields.push('qty');
+      if (Math.abs(Number(itm.delta_nilai || 0)) > 100) fields.push('nilai');
+      if (itm.satuan_ceisa && itm.satuan_it && itm.satuan_ceisa !== itm.satuan_it) fields.push('satuan');
+      return fields.length > 0 ? fields : ['qty', 'nilai', 'satuan'];
+    }
+
     function applyFilterAndRender() {
       const q = document.getElementById('tableSearch').value.toLowerCase().trim();
-      const rawList = getSourceList();
+      let list = getSourceList();
 
-      if (!q) {
-        filteredList = rawList;
-      } else {
-        filteredList = rawList.filter(item => {
-          const str = JSON.stringify(item).toLowerCase();
-          return str.includes(q);
+      if (activeTab === 'discrepancy' && discrepancyFilter !== 'all') {
+        list = list.filter(item => {
+          if (discrepancyFilter === 'ITEM_PERLU_DITAMBAH' || discrepancyFilter === 'ITEM_TIDAK_ADA_DI_CEISA') {
+            return item.kategori === discrepancyFilter;
+          }
+          return item.kategori === 'SELISIH_QTY_NILAI' && getDiffFields(item).includes(discrepancyFilter);
         });
       }
 
+      if (q) {
+        list = list.filter(item => JSON.stringify(item).toLowerCase().includes(q));
+      }
+
+      filteredList = list;
       renderCurrentTablePage();
     }
 
     function renderCurrentTablePage() {
       const total = filteredList.length;
-      const totalPages = Math.ceil(total / pageSize) || 1;
+      const effectiveSize = pageSize > 0 ? pageSize : Math.max(total, 1);
+      const totalPages = Math.ceil(total / effectiveSize) || 1;
       if (currentPage > totalPages) currentPage = totalPages;
       if (currentPage < 1) currentPage = 1;
 
-      const startIdx = (currentPage - 1) * pageSize;
-      const endIdx = Math.min(startIdx + pageSize, total);
+      const startIdx = (currentPage - 1) * effectiveSize;
+      const endIdx = Math.min(startIdx + effectiveSize, total);
       const pageData = filteredList.slice(startIdx, endIdx);
 
       // Update Pagination Bar
@@ -1351,20 +1538,20 @@
         tr.innerHTML = `
           <td>${globalIdx + 1}</td>
           <td>
-            <span class="doc-type-badge">${d.doc_type}</span>
-            <div class="mono" style="font-weight:600;">No. ${d.nomor_daftar || '-'}</div>
-            <div class="cell-subtext">${d.tanggal_daftar || '-'}</div>
+            <span class="doc-type-badge">${escapeHtml(d.doc_type)}</span>
+            <div class="mono" style="font-weight:600;">No. ${escapeHtml(d.nomor_daftar || '-')}</div>
+            <div class="cell-subtext">${escapeHtml(d.tanggal_daftar || '-')}</div>
           </td>
           <td>
-            <div style="font-weight:500;">${d.entitas || '-'}</div>
-            <div class="cell-subtext mono">${d.nomor_aju}</div>
+            <div style="font-weight:500;">${escapeHtml(d.entitas || '-')}</div>
+            <div class="cell-subtext mono">${escapeHtml(d.nomor_aju)}</div>
           </td>
           <td>
             <div><strong>${formatNumber(d.total_qty)}</strong></div>
             <div class="cell-subtext">${d.total_items} jenis barang</div>
           </td>
           <td>
-            <div>${d.valuta || 'IDR'} ${formatCurrency(d.total_nilai)}</div>
+            <div>${escapeHtml(d.valuta || 'IDR')} ${formatCurrency(d.total_nilai)}</div>
           </td>
           <td style="text-align: right;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="showItemDetail(${globalIdx})">
@@ -1376,45 +1563,81 @@
       });
     }
 
+    function renderSideComparison(itm) {
+      const valuta = escapeHtml(itm.valuta || 'IDR');
+      if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
+        const ceisaHtml = `
+          <div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_ceisa)}</strong></div>
+          <div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_ceisa || '-')}</strong></div>
+          <div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_ceisa)}</strong></div>
+        `;
+        return { ceisaHtml, itHtml: '<span class="side-missing">Tidak tercatat</span>' };
+      }
+
+      if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
+        const itHtml = `
+          <div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_it)}</strong></div>
+          <div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_it || '-')}</strong></div>
+          <div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_it)}</strong></div>
+        `;
+        return { ceisaHtml: '<span class="side-missing">Tidak tercatat</span>', itHtml };
+      }
+
+      const fields = getDiffFields(itm);
+      const ceisaParts = [];
+      const itParts = [];
+
+      if (fields.includes('qty')) {
+        const deltaClass = itm.delta_qty > 0 ? 'delta-plus' : (itm.delta_qty < 0 ? 'delta-minus' : '');
+        const prefix = itm.delta_qty > 0 ? '+' : '';
+        ceisaParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_ceisa)}</strong></div>`);
+        itParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_it)}</strong> <span class="${deltaClass}">(${prefix}${formatNumber(itm.delta_qty)})</span></div>`);
+      }
+      if (fields.includes('nilai')) {
+        const deltaClass = itm.delta_nilai > 0 ? 'delta-plus' : (itm.delta_nilai < 0 ? 'delta-minus' : '');
+        const prefix = itm.delta_nilai > 0 ? '+' : '';
+        ceisaParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_ceisa)}</strong></div>`);
+        itParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_it)}</strong> <span class="${deltaClass}">(${prefix}${formatCurrency(itm.delta_nilai)})</span></div>`);
+      }
+      if (fields.includes('satuan')) {
+        ceisaParts.push(`<div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_ceisa || '-')}</strong></div>`);
+        itParts.push(`<div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_it || '-')}</strong></div>`);
+      }
+
+      return { ceisaHtml: ceisaParts.join(''), itHtml: itParts.join('') };
+    }
+
     function renderDiscrepancyRows(rows, startIdx) {
       const tbody = document.querySelector('#tblDiscrepancy tbody');
       tbody.innerHTML = '';
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2.5rem; color:#64748b;">Tidak ada selisih item yang ditemukan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2.5rem; color:#64748b;">Tidak ada selisih item yang ditemukan.</td></tr>`;
         return;
       }
       rows.forEach((itm, i) => {
         const globalIdx = startIdx + i;
-        const deltaQtyClass = itm.delta_qty > 0 ? 'delta-plus' : (itm.delta_qty < 0 ? 'delta-minus' : '');
-        const deltaNilaiClass = itm.delta_nilai > 0 ? 'delta-plus' : (itm.delta_nilai < 0 ? 'delta-minus' : '');
-        const qtyPrefix = itm.delta_qty > 0 ? '+' : '';
-        const nilaiPrefix = itm.delta_nilai > 0 ? '+' : '';
+        const badgeClass = itm.kategori === 'SELISIH_QTY_NILAI' ? 'status-warning' : 'status-danger';
+        const { ceisaHtml, itHtml } = renderSideComparison(itm);
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${globalIdx + 1}</td>
           <td>
-            <span class="doc-type-badge">${itm.doc_type}</span>
-            <div class="mono" style="font-weight:600;">No. ${itm.nomor_daftar}</div>
-            <div class="cell-subtext">${itm.tanggal_daftar || '-'}</div>
+            <span class="doc-type-badge">${escapeHtml(itm.doc_type)}</span>
+            <div class="mono" style="font-weight:600;">No. ${escapeHtml(itm.nomor_daftar)}</div>
+            <div class="cell-subtext">${escapeHtml(itm.tanggal_daftar || '-')}</div>
           </td>
           <td>
-            <div class="mono" style="font-weight:600;">${itm.kode_barang}</div>
-            <div class="cell-subtext">${itm.nama_barang || '-'}</div>
+            <div class="mono" style="font-weight:600;">${escapeHtml(itm.kode_barang)}</div>
+            <div class="cell-subtext">${escapeHtml(itm.nama_barang || '-')}</div>
           </td>
           <td>
-            <div>CEISA: ${formatNumber(itm.qty_ceisa)}</div>
-            <div>IT Inv: ${formatNumber(itm.qty_it)}</div>
-            <div class="${deltaQtyClass}">Selisih: ${qtyPrefix}${formatNumber(itm.delta_qty)}</div>
+            <span class="status-pill ${badgeClass}">${escapeHtml(itm.status_badge)}</span>
           </td>
+          <td>${ceisaHtml}</td>
+          <td>${itHtml}</td>
           <td>
-            <div>CEISA: ${formatCurrency(itm.nilai_ceisa)}</div>
-            <div>IT Inv: ${formatCurrency(itm.nilai_it)}</div>
-            <div class="${deltaNilaiClass}">Selisih: ${nilaiPrefix}${formatCurrency(itm.delta_nilai)}</div>
-          </td>
-          <td>
-            <div style="font-weight:600; font-size:0.75rem; color:#b45309;">${itm.status_badge}</div>
-            <div class="cell-subtext">${itm.rekomendasi}</div>
+            <div class="cell-subtext" style="margin-top:0;">${escapeHtml(itm.rekomendasi || '-')}</div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1434,24 +1657,24 @@
         tr.innerHTML = `
           <td>${globalIdx + 1}</td>
           <td>
-            <span class="doc-type-badge">${d.doc_type}</span>
-            <div class="mono" style="font-weight:600;">No. ${d.nomor_daftar}</div>
-            <div class="cell-subtext">${d.tanggal_daftar || '-'}</div>
+            <span class="doc-type-badge">${escapeHtml(d.doc_type)}</span>
+            <div class="mono" style="font-weight:600;">No. ${escapeHtml(d.nomor_daftar)}</div>
+            <div class="cell-subtext">${escapeHtml(d.tanggal_daftar || '-')}</div>
           </td>
           <td>
-            <div>${d.entitas || '-'}</div>
+            <div>${escapeHtml(d.entitas || '-')}</div>
           </td>
           <td>
-            <div class="mono">${d.bpb_no || '-'}</div>
-            <div class="cell-subtext">${d.direction}</div>
+            <div class="mono">${escapeHtml(d.bpb_no || '-')}</div>
+            <div class="cell-subtext">${escapeHtml(d.direction)}</div>
           </td>
           <td>
             <div><strong>${formatNumber(d.total_qty)}</strong></div>
             <div class="cell-subtext">${d.total_items} item</div>
           </td>
           <td>
-            <div style="font-weight:600; font-size:0.75rem; color:#6d28d9;">${d.flag}</div>
-            <div class="cell-subtext">${d.rekomendasi}</div>
+            <div style="font-weight:600; font-size:0.75rem; color:#6d28d9;">${escapeHtml(d.flag)}</div>
+            <div class="cell-subtext">${escapeHtml(d.rekomendasi)}</div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1463,7 +1686,7 @@
       if (!doc || !doc.items) return;
 
       document.getElementById('modalTitle').innerText = `${doc.doc_type} No. Daftar ${doc.nomor_daftar}`;
-      document.getElementById('modalSub').innerText = `Nomor Aju: ${doc.nomor_aju} &bull; Pemasok/Penerima: ${doc.entitas || '-'}`;
+      document.getElementById('modalSub').innerText = `Nomor Aju: ${doc.nomor_aju} • Pemasok/Penerima: ${doc.entitas || '-'}`;
 
       const tbody = document.querySelector('#tblModal tbody');
       tbody.innerHTML = '';
@@ -1471,10 +1694,10 @@
       doc.items.forEach(itm => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${itm.seri_barang || '-'}</td>
-          <td class="mono"><strong>${itm.kode_barang}</strong></td>
-          <td>${itm.nama_barang || '-'}</td>
-          <td>${itm.satuan}</td>
+          <td>${escapeHtml(itm.seri_barang || '-')}</td>
+          <td class="mono"><strong>${escapeHtml(itm.kode_barang)}</strong></td>
+          <td>${escapeHtml(itm.nama_barang || '-')}</td>
+          <td>${escapeHtml(itm.satuan)}</td>
           <td><strong>${formatNumber(itm.qty)}</strong></td>
         `;
         tbody.appendChild(tr);
@@ -1509,9 +1732,22 @@
       });
     }
 
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBackToTopVisibility() {
+      const btn = document.getElementById('btnBackToTop');
+      if (!btn) return;
+      btn.classList.toggle('visible', window.scrollY > 300);
+    }
+
+    window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+
     window.addEventListener('DOMContentLoaded', () => {
       setupDrag('dzCeisa', 'ceisa');
       setupDrag('dzIt', 'it');
+      updateBackToTopVisibility();
     });
   </script>
 </body>
