@@ -1,0 +1,25 @@
+[Unit]
+Description=Daijo CEISA Matcher (Gunicorn WSGI)
+After=network.target
+
+[Service]
+Type=simple
+User=ceisa
+Group=ceisa
+WorkingDirectory=/opt/daijo-ceisa-matcher
+Environment=JOBS_DIR=/var/lib/daijo-ceisa-matcher/jobs
+EnvironmentFile=/etc/daijo-ceisa-matcher/.env
+ExecStart=/opt/daijo-ceisa-matcher/.venv/bin/gunicorn -c /opt/daijo-ceisa-matcher/gunicorn.conf.py app:app
+Restart=on-failure
+RestartSec=5
+
+# Sandboxing & privilege hardening
+StateDirectory=daijo-ceisa-matcher
+StateDirectoryMode=0700
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -3,910 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="max-upload-mb" content="{{ max_upload_mb }}">
   <title>daijo-ceisa-matcher</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --subtle: #fafafa;
-      --muted-bg: #f4f4f5;
-      --border: #e4e4e7;
-      --border-strong: #d4d4d8;
-      --text: #18181b;
-      --text-secondary: #52525b;
-      --muted: #71717a;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-tint: #eff6ff;
-      --green: #16a34a;
-      --green-tint: #f0fdf4;
-      --red: #dc2626;
-      --red-tint: #fef2f2;
-      --amber: #d97706;
-      --amber-tint: #fffbeb;
-      --purple: #7c3aed;
-      --orange: #ea580c;
-      --radius: 6px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13.5px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .mono {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .num {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Top Header */
-    .topbar {
-      height: 52px;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-    }
-    .topbar-inner {
-      width: 100%;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 0 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand {
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-
-    /* Main Shell */
-    .app-main {
-      max-width: 760px;
-      margin: 36px auto 64px;
-      padding: 0 24px;
-    }
-    .app-main.is-wide {
-      max-width: 1440px;
-      margin-top: 24px;
-    }
-    @media (max-width: 720px) {
-      .topbar-inner,
-      .app-main { padding: 0 16px; }
-      .app-main { margin-top: 20px; }
-    }
-
-    /* Buttons & Controls */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid transparent;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-    .btn-primary:disabled {
-      background: #e4e4e7;
-      color: #a1a1aa;
-      cursor: not-allowed;
-    }
-    .btn-secondary {
-      background: var(--bg);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--subtle);
-      border-color: #a1a1aa;
-    }
-    .btn-secondary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .btn-quiet {
-      background: transparent;
-      color: var(--text-secondary);
-      border-color: transparent;
-      padding: 0 8px;
-      height: 28px;
-      font-size: 12.5px;
-    }
-    .btn-quiet:hover {
-      background: var(--muted-bg);
-      color: var(--text);
-    }
-    .btn-link {
-      background: none;
-      border: none;
-      padding: 0;
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--accent);
-      cursor: pointer;
-    }
-    .btn-link:hover {
-      text-decoration: underline;
-    }
-
-    .btn:focus-visible,
-    .btn-link:focus-visible,
-    .seg-btn:focus-visible,
-    .dz-trigger:focus-visible,
-    .tab-btn:focus-visible,
-    .ctrl-select:focus-visible,
-    .search-input:focus-visible,
-    .drawer-close:focus-visible,
-    .clickable-row:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* Inline Banner */
-    .banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 12px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--text);
-      font-size: 12.5px;
-      margin-bottom: 16px;
-    }
-    .banner.visible { display: flex; }
-    .banner-error {
-      background: var(--red-tint);
-      border-color: #fecaca;
-      color: #991b1b;
-    }
-    .banner-warning {
-      background: var(--amber-tint);
-      border-color: #fde68a;
-      color: #92400e;
-    }
-    .banner-info {
-      background: var(--accent-tint);
-      border-color: #bfdbfe;
-      color: #1e40af;
-    }
-    .banner-close {
-      background: none;
-      border: none;
-      font-size: 16px;
-      line-height: 1;
-      color: inherit;
-      opacity: 0.65;
-      cursor: pointer;
-      padding: 2px 4px;
-    }
-    .banner-close:hover { opacity: 1; }
-
-    /* ========================================================
-       UPLOAD WORKSPACE
-       ======================================================== */
-    .upload-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .upload-title {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-    .seg-group {
-      display: inline-flex;
-      background: var(--muted-bg);
-      padding: 3px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
-    .seg-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 5px 16px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background-color 0.12s ease, color 0.12s ease;
-    }
-    .seg-btn:hover { color: var(--text); }
-    .seg-btn.active {
-      background: var(--bg);
-      color: var(--text);
-      font-weight: 600;
-      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
-    }
-
-    .upload-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-
-    .dir-switch-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 8px 12px;
-      margin-bottom: 16px;
-      border: 1px solid #fde68a;
-      border-radius: var(--radius);
-      background: var(--amber-tint);
-      color: #92400e;
-      font-size: 12.5px;
-    }
-    .dir-switch-bar.visible { display: flex; }
-    .dir-switch-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dropzones-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 680px) {
-      .dropzones-grid { grid-template-columns: 1fr; }
-    }
-
-    .dropzone {
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius);
-      background: var(--bg);
-      padding: 16px;
-      min-height: 188px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: border-color 0.12s ease, background-color 0.12s ease;
-    }
-    .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-tint);
-    }
-
-    .dz-trigger {
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
-    .dz-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .dz-label {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .ext-tag {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 11px;
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-    .dz-body {
-      padding: 14px 0 8px;
-      text-align: center;
-    }
-    .dz-prompt {
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-    .dz-hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .file-input-hidden { display: none; }
-
-    .file-list {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .file-list-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .file-list-clear {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: 12px;
-      color: var(--red);
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .file-list-clear:hover { text-decoration: underline; }
-    .file-list-rows {
-      max-height: 136px;
-      overflow-y: auto;
-    }
-    .file-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 2px;
-      font-size: 12px;
-      border-bottom: 1px solid #f4f4f5;
-    }
-    .file-row:last-child { border-bottom: none; }
-    .file-row-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      color: var(--text);
-      flex: 1;
-    }
-    .file-row-size {
-      color: var(--muted);
-      white-space: nowrap;
-      font-size: 11.5px;
-    }
-    .file-row-del {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 3px;
-    }
-    .file-row-del:hover { color: var(--red); }
-
-    .upload-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
-    .batch-text {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-    .batch-text.warn { color: var(--amber); font-weight: 500; }
-    .batch-text.over { color: var(--red); font-weight: 600; }
-
-    /* ========================================================
-       RESULTS WORKSPACE
-       ======================================================== */
-    #resultsView { display: none; }
-
-    .results-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-    .results-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .results-title {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-    .mode-tag {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: var(--subtle);
-      color: var(--text);
-      display: none;
-    }
-    .mode-tag.visible { display: inline-block; }
-    .results-summary-line {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-    .results-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* Underline Tabs */
-    .tab-strip {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 2px;
-      border: none;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
-      background: transparent;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.12s ease, border-color 0.12s ease;
-    }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      color: var(--text);
-      font-weight: 600;
-      border-bottom-color: var(--accent);
-    }
-    .tab-count {
-      font-size: 11.5px;
-      font-weight: 500;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--muted-bg);
-      color: var(--muted);
-    }
-    .tab-btn.active .tab-count {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    /* Compact Single-Line Toolbar */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .search-input {
-      height: 32px;
-      padding: 0 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 13px;
-      color: var(--text);
-      width: 280px;
-      max-width: 100%;
-      background: var(--bg);
-    }
-    .search-input::placeholder { color: #a1a1aa; }
-    .search-input:focus { border-color: var(--accent); outline: none; }
-
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .ctrl-select {
-      height: 32px;
-      padding: 0 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      font-family: inherit;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      background: var(--bg);
-      cursor: pointer;
-    }
-    .ctrl-select-sm {
-      height: 28px;
-      font-size: 12px;
-      padding: 0 6px;
-    }
-
-    /* Table Frame */
-    .table-frame {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg);
-      overflow: clip;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      text-align: left;
-      table-layout: fixed;
-    }
-    th {
-      background: var(--subtle);
-      color: var(--text-secondary);
-      font-weight: 600;
-      font-size: 12px;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .table-frame thead th {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      background: var(--subtle);
-      box-shadow: inset 0 -1px 0 var(--border);
-    }
-    td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text);
-      vertical-align: top;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
-    .table-frame th:first-child,
-    .table-frame td:first-child {
-      padding-left: 14px;
-      padding-right: 8px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    tbody tr:last-child td { border-bottom: none; }
-    tbody tr.clickable-row {
-      cursor: pointer;
-    }
-    tbody tr:hover td {
-      background: var(--subtle);
-    }
-    .row-chevron {
-      text-align: right;
-      color: #a1a1aa;
-      font-size: 15px;
-      line-height: 1.2;
-      vertical-align: middle;
-    }
-    tbody tr.clickable-row:hover .row-chevron {
-      color: var(--text);
-    }
-
-    @media (max-width: 960px) {
-      .table-frame { overflow-x: auto; }
-      .table-frame table { min-width: 880px; }
-    }
-
-    .bc-tag {
-      display: inline-block;
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: var(--muted-bg);
-      padding: 1px 5px;
-      border-radius: 3px;
-      margin-bottom: 2px;
-    }
-    .cell-main { font-weight: 500; color: var(--text); }
-    .cell-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .status-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      flex-shrink: 0;
-    }
-    .dot-amber { background: var(--amber); }
-    .dot-red { background: var(--red); }
-    .dot-purple { background: var(--purple); }
-    .dot-orange { background: var(--orange); }
-
-    .side-row { font-size: 12.5px; margin-bottom: 2px; }
-    .side-row:last-child { margin-bottom: 0; }
-    .side-label { color: var(--muted); }
-    .side-missing {
-      font-size: 12px;
-      color: var(--muted);
-      font-style: italic;
-    }
-
-    .rec-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 5px;
-      margin-bottom: 4px;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    .rec-row:last-child { margin-bottom: 0; }
-    .rec-label { color: var(--muted); font-weight: 500; }
-    .rec-delta {
-      display: inline-block;
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 0 5px;
-      border-radius: 3px;
-    }
-    .rec-delta-minus { background: var(--red-tint); color: #b91c1c; }
-    .rec-delta-plus { background: var(--green-tint); color: #15803d; }
-    .rec-action { color: var(--text-secondary); }
-
-    .empty-cell {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .empty-actions {
-      margin-top: 8px;
-    }
-
-    .pagination-bar {
-      padding: 8px 14px;
-      border-top: 1px solid var(--border);
-      background: var(--subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .pagination-left,
-    .pagination-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .page-btn {
-      height: 28px;
-      padding: 0 9px;
-      font-size: 12px;
-    }
-
-    /* ========================================================
-       SLIDE-OVER DRAWERS (#detailDrawer & #guideDrawer)
-       ======================================================== */
-    .drawer-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 24, 27, 0.22);
-      display: none;
-      justify-content: flex-end;
-      z-index: 120;
-    }
-    .drawer-overlay.open { display: flex; }
-
-    .drawer-panel {
-      width: min(740px, 95vw);
-      height: 100vh;
-      background: var(--bg);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
-    .drawer-panel.drawer-narrow {
-      width: min(440px, 95vw);
-    }
-    .drawer-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .drawer-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .drawer-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .drawer-close {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      width: 28px;
-      height: 28px;
-      font-size: 16px;
-      line-height: 1;
-      color: var(--muted);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .drawer-close:hover {
-      background: var(--subtle);
-      color: var(--text);
-    }
-
-    .drawer-meta-strip {
-      padding: 10px 20px;
-      background: var(--subtle);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 18px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 0 20px 24px;
-    }
-    #tblDrawer thead th {
-      position: sticky;
-      top: 0;
-      z-index: 4;
-      background: var(--bg);
-      box-shadow: inset 0 -1px 0 var(--border);
-    }
-
-    /* Guide Drawer Sections */
-    .guide-section {
-      padding: 16px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .guide-section:last-child { border-bottom: none; }
-    .guide-section h4 {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-    .guide-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-    .guide-row {
-      display: flex;
-      gap: 8px;
-      align-items: baseline;
-      flex-wrap: wrap;
-    }
-    .guide-label {
-      min-width: 60px;
-      font-weight: 500;
-      color: var(--text);
-    }
-    .guide-code {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 11.5px;
-      background: var(--muted-bg);
-      padding: 1px 5px;
-      border-radius: 3px;
-      color: var(--text);
-    }
-
-    /* Loading Overlay */
-    .loading-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(255, 255, 255, 0.9);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 200;
-      text-align: center;
-      padding: 16px;
-    }
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2px solid var(--border-strong);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loading-msg {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .loading-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
+  <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">daijo-ceisa-matcher</div>
-      <button type="button" class="btn btn-quiet" id="btnGuide" onclick="openGuideDrawer()">? Panduan</button>
+      <div class="topbar-actions">
+        {% if current_user %}
+        <span class="user-pill mono">{{ current_user }}</span>
+        {% endif %}
+        <button type="button" class="btn btn-quiet" id="btnGuide">? Panduan</button>
+        <form method="post" action="/logout" id="logoutForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-quiet" id="btnLogout">Keluar</button>
+        </form>
+      </div>
     </div>
   </header>
 
@@ -914,7 +30,7 @@
     <!-- Inline Alert Banner -->
     <div class="banner" id="appBanner" role="alert">
       <span id="appBannerMsg"></span>
-      <button type="button" class="banner-close" onclick="clearBanner()" aria-label="Tutup pesan">&times;</button>
+      <button type="button" class="banner-close" id="btnBannerClose" aria-label="Tutup pesan">&times;</button>
     </div>
 
     <!-- ========================================================
@@ -924,8 +40,8 @@
       <div class="upload-head">
         <h1 class="upload-title">Rekonsiliasi CEISA &amp; IT Inventory</h1>
         <div class="seg-group" role="group" aria-label="Arah dokumen">
-          <button type="button" class="seg-btn" id="dirMasuk" aria-pressed="false" onclick="requestDirectionSwitch('masuk')">Masuk</button>
-          <button type="button" class="seg-btn" id="dirKeluar" aria-pressed="false" onclick="requestDirectionSwitch('keluar')">Keluar</button>
+          <button type="button" class="seg-btn" id="dirMasuk" aria-pressed="false">Masuk</button>
+          <button type="button" class="seg-btn" id="dirKeluar" aria-pressed="false">Keluar</button>
         </div>
       </div>
       <div class="upload-sub" id="dirScopeHint">Pilih Masuk atau Keluar sebelum menjalankan rekonsiliasi.</div>
@@ -933,15 +49,15 @@
       <div class="dir-switch-bar" id="dirSwitchBanner">
         <span id="dirSwitchMsg"></span>
         <div class="dir-switch-actions">
-          <button type="button" class="btn btn-secondary page-btn" onclick="cancelDirectionSwitch()">Batal</button>
-          <button type="button" class="btn btn-primary page-btn" onclick="confirmDirectionSwitch()">Kosongkan &amp; Ganti</button>
+          <button type="button" class="btn btn-secondary page-btn" id="btnDirCancel">Batal</button>
+          <button type="button" class="btn btn-primary page-btn" id="btnDirConfirm">Kosongkan &amp; Ganti</button>
         </div>
       </div>
 
       <div class="dropzones-grid">
         <div class="dropzone" id="dzCeisa">
-          <input type="file" id="inputCeisa" multiple accept=".xlsx" class="file-input-hidden" onchange="handleFileChange('ceisa', this.files, this)">
-          <div class="dz-trigger" onclick="document.getElementById('inputCeisa').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('inputCeisa').click();}">
+          <input type="file" id="inputCeisa" multiple accept=".xlsx" class="file-input-hidden">
+          <div class="dz-trigger" id="dzCeisaTrigger" role="button" tabindex="0">
             <div class="dz-head">
               <span class="dz-label">CEISA</span>
               <span class="ext-tag">.xlsx</span>
@@ -951,12 +67,12 @@
               <div class="dz-hint">Mendukung multi-file mingguan</div>
             </div>
           </div>
-          <div class="file-list" id="listCeisa" style="display: none;"></div>
+          <div class="file-list is-hidden" id="listCeisa"></div>
         </div>
 
         <div class="dropzone" id="dzIt">
-          <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden" onchange="handleFileChange('it', this.files, this)">
-          <div class="dz-trigger" onclick="document.getElementById('inputIt').click()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('inputIt').click();}">
+          <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden">
+          <div class="dz-trigger" id="dzItTrigger" role="button" tabindex="0">
             <div class="dz-head">
               <span class="dz-label" id="itZoneTitle">IT Inventory</span>
               <span class="ext-tag">.xls</span>
@@ -966,20 +82,20 @@
               <div class="dz-hint">Laporan Excel 97-2003</div>
             </div>
           </div>
-          <div class="file-list" id="listIt" style="display: none;"></div>
+          <div class="file-list is-hidden" id="listIt"></div>
         </div>
       </div>
 
       <div class="upload-foot">
-        <span class="batch-text num" id="batchMeter">0 file &middot; 0 MB / 100 MB</span>
-        <button type="button" class="btn btn-primary" id="btnRun" disabled onclick="submitReconciliation()">Rekonsiliasi</button>
+        <span class="batch-text num" id="batchMeter">0 file &middot; 0 MB / {{ max_upload_mb }} MB</span>
+        <button type="button" class="btn btn-primary" id="btnRun" disabled>Rekonsiliasi</button>
       </div>
     </section>
 
     <!-- ========================================================
          RESULTS WORKSPACE
          ======================================================== -->
-    <section id="resultsView">
+    <section id="resultsView" class="is-hidden">
       <div class="results-head">
         <div>
           <div class="results-title-row">
@@ -989,37 +105,37 @@
           <div class="results-summary-line num" id="resSummaryLine"></div>
         </div>
         <div class="results-actions">
-          <button type="button" class="btn btn-secondary" onclick="switchView('upload')">Ganti File</button>
+          <button type="button" class="btn btn-secondary" id="btnChangeFiles">Ganti File</button>
           <a href="/api/export-excel" class="btn btn-primary" id="btnDownloadExcel">Ekspor Excel</a>
         </div>
       </div>
 
       <div class="tab-strip" id="resultTabs" role="tablist">
-        <button type="button" class="tab-btn active" role="tab" id="tabNeedAdd" data-tab="needAdd" onclick="setTab('needAdd')">
+        <button type="button" class="tab-btn active" role="tab" id="tabNeedAdd" data-tab="needAdd">
           <span>Belum Diinput</span>
           <span class="tab-count num" id="valNeedAdd">0</span>
         </button>
-        <button type="button" class="tab-btn" role="tab" id="tabDiscrepancy" data-tab="discrepancy" onclick="setTab('discrepancy')">
+        <button type="button" class="tab-btn" role="tab" id="tabDiscrepancy" data-tab="discrepancy">
           <span>Selisih Item</span>
           <span class="tab-count num" id="valDiscrepancy">0</span>
         </button>
-        <button type="button" class="tab-btn" role="tab" id="tabWaiting" data-tab="waiting" onclick="setTab('waiting')">
+        <button type="button" class="tab-btn" role="tab" id="tabWaiting" data-tab="waiting">
           <span>Menunggu CEISA</span>
           <span class="tab-count num" id="valWaiting">0</span>
         </button>
-        <button type="button" class="tab-btn" role="tab" id="tabUnmatchedIt" data-tab="unmatchedIt" onclick="setTab('unmatchedIt')">
+        <button type="button" class="tab-btn" role="tab" id="tabUnmatchedIt" data-tab="unmatchedIt">
           <span>Tidak Ada di CEISA</span>
           <span class="tab-count num" id="valUnmatchedIt">0</span>
         </button>
       </div>
 
       <div class="toolbar">
-        <input type="text" class="search-input" id="tableSearch" placeholder="Cari no. daftar, kode, barang, entitas..." oninput="onSearchInput()">
+        <input type="text" class="search-input" id="tableSearch" placeholder="Cari no. daftar, kode, barang, entitas...">
         <div class="toolbar-right">
-          <select id="bcFilterSelect" class="ctrl-select" onchange="onBcFilterChange(this.value)" aria-label="Filter jenis dokumen BC">
+          <select id="bcFilterSelect" class="ctrl-select" aria-label="Filter jenis dokumen BC">
             <option value="all">Semua BC</option>
           </select>
-          <select id="discrepancyFilterSelect" class="ctrl-select" style="display: none;" onchange="setDiscrepancyFilter(this.value)" aria-label="Filter status selisih">
+          <select id="discrepancyFilterSelect" class="ctrl-select is-hidden" aria-label="Filter status selisih">
             <option value="all">Semua Status</option>
             <option value="ITEM_PERLU_DITAMBAH">Tidak Ditemukan di IT</option>
             <option value="ITEM_TIDAK_ADA_DI_CEISA">Tidak Ada di CEISA</option>
@@ -1027,7 +143,7 @@
             <option value="nilai">Selisih Nilai</option>
             <option value="satuan">Beda Satuan</option>
           </select>
-          <select id="sortSelect" class="ctrl-select" onchange="onSortChange(this.value)" aria-label="Urutkan baris">
+          <select id="sortSelect" class="ctrl-select" aria-label="Urutkan baris">
             <option value="default">Urutan Default</option>
             <option value="doc_asc">No. Daftar (A–Z)</option>
             <option value="date_desc">Tanggal Terbaru</option>
@@ -1042,12 +158,12 @@
         <!-- Table 1: Belum Diinput -->
         <table id="tblNeedAdd">
           <colgroup>
-            <col style="width: 52px;">
-            <col style="width: 19%;">
+            <col class="col-no">
+            <col class="col-w-19">
             <col>
-            <col style="width: 15%;">
-            <col style="width: 19%;">
-            <col style="width: 36px;">
+            <col class="col-w-15">
+            <col class="col-w-19">
+            <col class="col-chev">
           </colgroup>
           <thead>
             <tr>
@@ -1063,14 +179,14 @@
         </table>
 
         <!-- Table 2: Selisih Item -->
-        <table id="tblDiscrepancy" style="display: none;">
+        <table id="tblDiscrepancy" class="is-hidden">
           <colgroup>
-            <col style="width: 52px;">
-            <col style="width: 14%;">
-            <col style="width: 21%;">
-            <col style="width: 14%;">
-            <col style="width: 15%;">
-            <col style="width: 15%;">
+            <col class="col-no">
+            <col class="col-w-14">
+            <col class="col-w-21">
+            <col class="col-w-14">
+            <col class="col-w-15">
+            <col class="col-w-15">
             <col>
           </colgroup>
           <thead>
@@ -1088,15 +204,15 @@
         </table>
 
         <!-- Table 3: Menunggu CEISA -->
-        <table id="tblWaiting" style="display: none;">
+        <table id="tblWaiting" class="is-hidden">
           <colgroup>
-            <col style="width: 52px;">
-            <col style="width: 18%;">
+            <col class="col-no">
+            <col class="col-w-18">
             <col>
-            <col style="width: 15%;">
-            <col style="width: 13%;">
-            <col style="width: 22%;">
-            <col style="width: 36px;">
+            <col class="col-w-15">
+            <col class="col-w-13">
+            <col class="col-w-22">
+            <col class="col-chev">
           </colgroup>
           <thead>
             <tr>
@@ -1113,15 +229,15 @@
         </table>
 
         <!-- Table 4: Tidak Ada di CEISA -->
-        <table id="tblUnmatchedIt" style="display: none;">
+        <table id="tblUnmatchedIt" class="is-hidden">
           <colgroup>
-            <col style="width: 52px;">
-            <col style="width: 17%;">
+            <col class="col-no">
+            <col class="col-w-17">
             <col>
-            <col style="width: 14%;">
-            <col style="width: 16%;">
-            <col style="width: 22%;">
-            <col style="width: 36px;">
+            <col class="col-w-14">
+            <col class="col-w-16">
+            <col class="col-w-22">
+            <col class="col-chev">
           </colgroup>
           <thead>
             <tr>
@@ -1140,7 +256,7 @@
         <div class="pagination-bar">
           <div class="pagination-left">
             <span class="num" id="pageInfo">0 data</span>
-            <select id="pageSizeSelect" class="ctrl-select ctrl-select-sm" onchange="onPageSizeChange(this.value)" aria-label="Baris per halaman">
+            <select id="pageSizeSelect" class="ctrl-select ctrl-select-sm" aria-label="Baris per halaman">
               <option value="20" selected>20 / hal</option>
               <option value="50">50 / hal</option>
               <option value="100">100 / hal</option>
@@ -1148,9 +264,9 @@
             </select>
           </div>
           <div class="pagination-right">
-            <button type="button" class="btn btn-secondary page-btn" id="btnPrev" onclick="changePage(-1)">&lsaquo; Sebelumnya</button>
+            <button type="button" class="btn btn-secondary page-btn" id="btnPrev">&lsaquo; Sebelumnya</button>
             <span class="num" id="pageCurrent">Hal 1 / 1</span>
-            <button type="button" class="btn btn-secondary page-btn" id="btnNext" onclick="changePage(1)">Selanjutnya &rsaquo;</button>
+            <button type="button" class="btn btn-secondary page-btn" id="btnNext">Selanjutnya &rsaquo;</button>
           </div>
         </div>
       </div>
@@ -1158,25 +274,25 @@
   </main>
 
   <!-- Slide-Over Detail Item Drawer -->
-  <div class="drawer-overlay" id="detailDrawer" onclick="if (event.target === this) closeDrawer('detailDrawer')">
+  <div class="drawer-overlay" id="detailDrawer">
     <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
       <div class="drawer-header">
         <div>
           <h3 class="drawer-title" id="drawerTitle">Detail Dokumen</h3>
           <p class="drawer-sub" id="drawerSub"></p>
         </div>
-        <button type="button" class="drawer-close" onclick="closeDrawer('detailDrawer')" aria-label="Tutup panel">&times;</button>
+        <button type="button" class="drawer-close" id="btnCloseDetailDrawer" aria-label="Tutup panel">&times;</button>
       </div>
       <div class="drawer-meta-strip num" id="drawerMeta"></div>
       <div class="drawer-body">
         <table id="tblDrawer">
           <colgroup>
-            <col style="width: 76px;">
-            <col style="width: 20%;">
+            <col class="col-seri">
+            <col class="col-w-20">
             <col>
-            <col style="width: 11%;">
-            <col style="width: 12%;">
-            <col style="width: 18%;">
+            <col class="col-w-11">
+            <col class="col-w-12">
+            <col class="col-w-18">
           </colgroup>
           <thead>
             <tr>
@@ -1195,14 +311,14 @@
   </div>
 
   <!-- On-Demand Panduan Drawer -->
-  <div class="drawer-overlay" id="guideDrawer" onclick="if (event.target === this) closeDrawer('guideDrawer')">
+  <div class="drawer-overlay" id="guideDrawer">
     <aside class="drawer-panel drawer-narrow" role="dialog" aria-modal="true" aria-labelledby="guideDrawerTitle">
       <div class="drawer-header">
         <div>
           <h3 class="drawer-title" id="guideDrawerTitle">Panduan Singkat</h3>
           <p class="drawer-sub">Syarat file &amp; cakupan rekonsiliasi</p>
         </div>
-        <button type="button" class="drawer-close" onclick="closeDrawer('guideDrawer')" aria-label="Tutup panduan">&times;</button>
+        <button type="button" class="drawer-close" id="btnCloseGuideDrawer" aria-label="Tutup panduan">&times;</button>
       </div>
       <div class="drawer-body">
         <div class="guide-section">
@@ -1223,13 +339,13 @@
           <ul class="guide-list">
             <li>Gunakan rentang tanggal yang sama antara CEISA (<span class="guide-code">.xlsx</span>) dan IT Inventory (<span class="guide-code">.xls</span>).</li>
             <li>Pisahkan proses dokumen <strong>Masuk</strong> dan <strong>Keluar</strong> pada batch yang berbeda.</li>
-            <li>File CEISA wajib memiliki sheet <span class="guide-code">HEADER</span>, <span class="guide-code">BARANG</span>, dan <span class="guide-code">ENTITAS</span> (batas total <span class="guide-code">100 MB</span>).</li>
+            <li>File CEISA wajib memiliki sheet <span class="guide-code">HEADER</span>, <span class="guide-code">BARANG</span>, dan <span class="guide-code">ENTITAS</span> (batas total <span class="guide-code">{{ max_upload_mb }} MB</span>).</li>
           </ul>
         </div>
         <div class="guide-section">
           <h4>Toleransi Pencocokan</h4>
           <ul class="guide-list">
-            <li>Pencocokan berdasarkan No. Daftar, Kode Barang, Satuan, Quantity (toleransi <span class="guide-code">0.0001</span>), dan Nilai (toleransi <span class="guide-code">100</span>).</li>
+            <li>Pencocokan berdasarkan No. Daftar, Kode Barang, Satuan, Quantity (toleransi <span class="guide-code">0.0001</span>), dan Nilai (toleransi <span class="guide-code">100</span> IDR / <span class="guide-code">1.0</span> valuta asing).</li>
           </ul>
         </div>
       </div>
@@ -1243,943 +359,6 @@
     <div class="loading-sub" id="loadingSub"></div>
   </div>
 
-  <script>
-    const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
-
-    let selectedDirection = null;
-    let pendingDirection = null;
-    let ceisaFiles = [];
-    let itFiles = [];
-    let reconResult = null;
-    let activeTab = 'needAdd';
-    let currentPage = 1;
-    let pageSize = 20;
-    let discrepancyFilter = 'all';
-    let bcFilter = 'all';
-    let sortMode = 'default';
-    let filteredList = [];
-
-    const TAB_CONFIG = {
-      needAdd: { tabId: 'tabNeedAdd', tableId: 'tblNeedAdd', sourceKey: 'perlu_ditambah_docs' },
-      discrepancy: { tabId: 'tabDiscrepancy', tableId: 'tblDiscrepancy', sourceKey: 'perlu_diperbaiki_items' },
-      waiting: { tabId: 'tabWaiting', tableId: 'tblWaiting', sourceKey: 'menunggu_ceisa_docs' },
-      unmatchedIt: { tabId: 'tabUnmatchedIt', tableId: 'tblUnmatchedIt', sourceKey: 'unmatched_it_docs' },
-    };
-
-    /* Safe DOM Helper (zero innerHTML usage) */
-    function el(tag, opts = {}, ...children) {
-      const node = document.createElement(tag);
-      if (opts.className) node.className = opts.className;
-      if (opts.attrs) {
-        Object.entries(opts.attrs).forEach(([k, v]) => {
-          if (v !== null && v !== undefined) node.setAttribute(k, String(v));
-        });
-      }
-      if (opts.on) {
-        Object.entries(opts.on).forEach(([evt, fn]) => node.addEventListener(evt, fn));
-      }
-      children.flat().forEach(ch => {
-        if (ch === null || ch === undefined || ch === false) return;
-        node.appendChild(typeof ch === 'string' || typeof ch === 'number' ? document.createTextNode(String(ch)) : ch);
-      });
-      return node;
-    }
-
-    function formatNumber(num) {
-      if (num === null || num === undefined) return '0';
-      return Number(num).toLocaleString('id-ID', { maximumFractionDigits: 4 });
-    }
-
-    function formatCurrency(num) {
-      if (num === null || num === undefined) return '0';
-      return Number(num).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-    }
-
-    function formatBytes(bytes) {
-      if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-      return `${(bytes / 1024).toFixed(1)} KB`;
-    }
-
-    /* Inline Banner */
-    function showBanner(msg, type = 'info') {
-      const banner = document.getElementById('appBanner');
-      banner.className = `banner visible banner-${type}`;
-      document.getElementById('appBannerMsg').textContent = msg;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function clearBanner() {
-      const banner = document.getElementById('appBanner');
-      banner.className = 'banner';
-      document.getElementById('appBannerMsg').textContent = '';
-    }
-
-    /* View Navigation */
-    function switchView(view) {
-      if (view === 'results' && !reconResult) return;
-      clearBanner();
-      const isResults = (view === 'results');
-      document.getElementById('uploadView').style.display = isResults ? 'none' : 'block';
-      document.getElementById('resultsView').style.display = isResults ? 'block' : 'none';
-      document.getElementById('appMain').classList.toggle('is-wide', isResults);
-      window.scrollTo({ top: 0 });
-    }
-
-    /* Direction & File Staging */
-    function requestDirectionSwitch(dir) {
-      if (selectedDirection === dir) return;
-      if (selectedDirection && (ceisaFiles.length > 0 || itFiles.length > 0)) {
-        pendingDirection = dir;
-        const label = dir === 'masuk' ? 'Masuk' : 'Keluar';
-        document.getElementById('dirSwitchMsg').textContent =
-          `Beralih ke mode ${label} akan mengosongkan file yang sudah dipilih.`;
-        document.getElementById('dirSwitchBanner').classList.add('visible');
-        return;
-      }
-      applyDirection(dir);
-    }
-
-    function confirmDirectionSwitch() {
-      if (!pendingDirection) return;
-      const target = pendingDirection;
-      pendingDirection = null;
-      document.getElementById('dirSwitchBanner').classList.remove('visible');
-      clearFiles('ceisa');
-      clearFiles('it');
-      applyDirection(target);
-    }
-
-    function cancelDirectionSwitch() {
-      pendingDirection = null;
-      document.getElementById('dirSwitchBanner').classList.remove('visible');
-    }
-
-    function applyDirection(dir) {
-      selectedDirection = dir;
-      pendingDirection = null;
-      document.getElementById('dirSwitchBanner').classList.remove('visible');
-
-      const isMasuk = (dir === 'masuk');
-      document.getElementById('dirMasuk').classList.toggle('active', isMasuk);
-      document.getElementById('dirKeluar').classList.toggle('active', !isMasuk);
-      document.getElementById('dirMasuk').setAttribute('aria-pressed', String(isMasuk));
-      document.getElementById('dirKeluar').setAttribute('aria-pressed', String(!isMasuk));
-
-      document.getElementById('dirScopeHint').textContent = isMasuk
-        ? 'Mode Masuk aktif · CEISA: BC 4.0, BC 2.7, BC 2.3'
-        : 'Mode Keluar aktif · CEISA: BC 4.1, BC 3.0, BC 2.7, BC 2.5';
-      document.getElementById('itZoneTitle').textContent = isMasuk
-        ? 'IT Inventory (Pemasukan)'
-        : 'IT Inventory (Pengeluaran)';
-
-      checkCanSubmit();
-    }
-
-    function resetFileInput(type) {
-      const input = document.getElementById(type === 'ceisa' ? 'inputCeisa' : 'inputIt');
-      if (input) input.value = '';
-    }
-
-    function mergeUniqueFiles(existing, incoming) {
-      const seen = new Set(existing.map(f => `${f.name}::${f.size}`));
-      const merged = [...existing];
-      incoming.forEach(f => {
-        const key = `${f.name}::${f.size}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          merged.push(f);
-        }
-      });
-      return merged;
-    }
-
-    function handleFileChange(type, fileList, inputEl) {
-      const expectedExt = type === 'ceisa' ? '.xlsx' : '.xls';
-      const label = type === 'ceisa' ? 'CEISA' : 'IT Inventory';
-      const allFiles = Array.from(fileList);
-
-      const lockFiles = allFiles.filter(f => f.name.startsWith('~$'));
-      const nonLockFiles = allFiles.filter(f => !f.name.startsWith('~$'));
-      const validFiles = nonLockFiles.filter(f => f.name.toLowerCase().endsWith(expectedExt));
-      const invalidFiles = nonLockFiles.filter(f => !f.name.toLowerCase().endsWith(expectedExt));
-
-      const warnings = [];
-      if (lockFiles.length > 0) {
-        warnings.push(`File kunci sementara Excel (~$) dilewati: ${lockFiles.map(f => f.name).join(', ')}`);
-      }
-      if (invalidFiles.length > 0) {
-        warnings.push(`File ${label} harus berekstensi ${expectedExt}. Dilewati: ${invalidFiles.map(f => f.name).join(', ')}`);
-      }
-      if (warnings.length > 0) {
-        showBanner(warnings.join(' | '), 'warning');
-      } else {
-        clearBanner();
-      }
-
-      if (validFiles.length > 0) {
-        if (type === 'ceisa') {
-          ceisaFiles = mergeUniqueFiles(ceisaFiles, validFiles);
-          renderFiles('listCeisa', ceisaFiles, 'ceisa');
-        } else {
-          itFiles = mergeUniqueFiles(itFiles, validFiles);
-          renderFiles('listIt', itFiles, 'it');
-        }
-      }
-      if (inputEl) inputEl.value = '';
-      checkCanSubmit();
-    }
-
-    function renderFiles(containerId, list, type) {
-      const container = document.getElementById(containerId);
-      container.replaceChildren();
-      if (list.length === 0) {
-        container.style.display = 'none';
-        return;
-      }
-
-      container.style.display = 'block';
-      const totalSize = list.reduce((sum, f) => sum + f.size, 0);
-
-      const head = el('div', { className: 'file-list-head' },
-        el('span', { className: 'num' }, `${list.length} file (${formatBytes(totalSize)})`),
-        el('button', {
-          type: 'button',
-          className: 'file-list-clear',
-          attrs: { type: 'button' },
-          on: { click: (e) => { e.stopPropagation(); clearFiles(type); } }
-        }, 'Kosongkan')
-      );
-
-      const rowsBox = el('div', { className: 'file-list-rows' });
-      list.forEach((f, idx) => {
-        rowsBox.appendChild(el('div', { className: 'file-row' },
-          el('span', { className: 'file-row-name', attrs: { title: f.name } }, f.name),
-          el('span', { className: 'file-row-size num' }, formatBytes(f.size)),
-          el('button', {
-            className: 'file-row-del',
-            attrs: { type: 'button', 'aria-label': `Hapus ${f.name}` },
-            on: { click: (e) => { e.stopPropagation(); removeFile(type, idx); } }
-          }, '\u00d7')
-        ));
-      });
-
-      container.appendChild(head);
-      container.appendChild(rowsBox);
-    }
-
-    function removeFile(type, idx) {
-      if (type === 'ceisa') {
-        ceisaFiles.splice(idx, 1);
-        renderFiles('listCeisa', ceisaFiles, 'ceisa');
-      } else {
-        itFiles.splice(idx, 1);
-        renderFiles('listIt', itFiles, 'it');
-      }
-      resetFileInput(type);
-      checkCanSubmit();
-    }
-
-    function clearFiles(type) {
-      if (type === 'ceisa') {
-        ceisaFiles = [];
-        renderFiles('listCeisa', ceisaFiles, 'ceisa');
-      } else {
-        itFiles = [];
-        renderFiles('listIt', itFiles, 'it');
-      }
-      resetFileInput(type);
-      checkCanSubmit();
-    }
-
-    function updateBatchMeter() {
-      const all = [...ceisaFiles, ...itFiles];
-      const totalBytes = all.reduce((sum, f) => sum + f.size, 0);
-      const mb = (totalBytes / (1024 * 1024)).toFixed(2);
-      const meter = document.getElementById('batchMeter');
-      meter.textContent = `${all.length} file \u00b7 ${mb} MB / 100 MB`;
-      meter.classList.toggle('warn', totalBytes > MAX_UPLOAD_BYTES * 0.8 && totalBytes <= MAX_UPLOAD_BYTES);
-      meter.classList.toggle('over', totalBytes > MAX_UPLOAD_BYTES);
-      return totalBytes;
-    }
-
-    function checkCanSubmit() {
-      const totalBytes = updateBatchMeter();
-      const btn = document.getElementById('btnRun');
-      btn.disabled = (!selectedDirection || ceisaFiles.length === 0 || itFiles.length === 0 || totalBytes > MAX_UPLOAD_BYTES);
-      if (totalBytes > MAX_UPLOAD_BYTES) {
-        showBanner('Total ukuran file melebihi batas 100 MB.', 'error');
-      }
-    }
-
-    async function submitReconciliation() {
-      if (!selectedDirection) {
-        showBanner('Pilih mode Masuk atau Keluar terlebih dahulu.', 'warning');
-        return;
-      }
-      if (ceisaFiles.length === 0 || itFiles.length === 0) {
-        showBanner('Unggah minimal 1 file CEISA (.xlsx) dan 1 file IT Inventory (.xls).', 'warning');
-        return;
-      }
-
-      clearBanner();
-      showLoading('Memproses rekonsiliasi...', `${ceisaFiles.length} file CEISA dan ${itFiles.length} file IT Inventory`);
-      const fd = new FormData();
-      fd.append('direction', selectedDirection);
-      ceisaFiles.forEach(f => fd.append('ceisa_files', f));
-      itFiles.forEach(f => fd.append('it_files', f));
-
-      const stageTimer = setTimeout(() => {
-        const sub = document.getElementById('loadingSub');
-        if (sub) sub.textContent = 'Mencocokkan nomor daftar, barang, quantity, dan nilai...';
-      }, 600);
-
-      try {
-        const res = await fetch('/api/upload-and-reconcile', { method: 'POST', body: fd });
-        clearTimeout(stageTimer);
-        if (!res.ok) {
-          let errMsg = 'Gagal memproses file';
-          const errText = await res.text();
-          try {
-            const parsed = JSON.parse(errText);
-            errMsg = parsed.error || errText || errMsg;
-          } catch (_) {
-            errMsg = errText || errMsg;
-          }
-          throw new Error(errMsg);
-        }
-        const data = await res.json();
-        reconResult = data;
-        if (data.job_id) {
-          const btnDl = document.getElementById('btnDownloadExcel');
-          if (btnDl) btnDl.href = `/api/export-excel?job_id=${encodeURIComponent(data.job_id)}`;
-        }
-        hideLoading();
-        showResults(data);
-      } catch (err) {
-        clearTimeout(stageTimer);
-        hideLoading();
-        showBanner(`Gagal melakukan rekonsiliasi: ${err.message}`, 'error');
-      }
-    }
-
-    /* Results Rendering */
-    function showResults(data) {
-      switchView('results');
-
-      const s = data.summary;
-      const modeTag = document.getElementById('resModeTag');
-      if (s.direction && s.direction !== 'AUTO') {
-        modeTag.textContent = s.direction;
-        modeTag.classList.add('visible');
-      } else {
-        modeTag.textContent = '';
-        modeTag.classList.remove('visible');
-      }
-
-      const parts = [
-        `${s.accuracy_rate}% selaras`,
-        `${formatNumber(s.matched_docs_count)}/${formatNumber(s.total_ceisa_docs)} dok cocok`,
-        `${formatNumber(s.matched_items_count)}/${formatNumber(s.total_ceisa_items)} item cocok`,
-      ];
-      if (s.timestamp) parts.push(s.timestamp);
-      document.getElementById('resSummaryLine').textContent = parts.join(' \u00b7 ');
-
-      document.getElementById('valNeedAdd').textContent = formatNumber(s.perlu_ditambah_docs_count);
-      document.getElementById('valDiscrepancy').textContent = formatNumber(s.perlu_diperbaiki_items_count);
-      document.getElementById('valWaiting').textContent = formatNumber(s.menunggu_ceisa_docs_count);
-      document.getElementById('valUnmatchedIt').textContent = formatNumber(s.unmatched_it_docs_count);
-
-      setTab('needAdd');
-    }
-
-    function populateBcFilter(rawList) {
-      const sel = document.getElementById('bcFilterSelect');
-      sel.replaceChildren();
-      sel.appendChild(el('option', { attrs: { value: 'all' } }, 'Semua BC'));
-      const types = Array.from(new Set(rawList.map(x => x.doc_type).filter(Boolean))).sort();
-      types.forEach(t => {
-        sel.appendChild(el('option', { attrs: { value: t } }, t));
-      });
-      bcFilter = 'all';
-      sel.value = 'all';
-    }
-
-    function setTab(tabName) {
-      activeTab = tabName;
-      currentPage = 1;
-      discrepancyFilter = 'all';
-      sortMode = 'default';
-      document.getElementById('sortSelect').value = 'default';
-      document.getElementById('discrepancyFilterSelect').value = 'all';
-      document.getElementById('discrepancyFilterSelect').style.display = (tabName === 'discrepancy') ? 'inline-block' : 'none';
-
-      document.querySelectorAll('#resultTabs .tab-btn').forEach(btn => {
-        const isTarget = btn.dataset.tab === tabName;
-        btn.classList.toggle('active', isTarget);
-        btn.setAttribute('aria-selected', String(isTarget));
-      });
-      Object.values(TAB_CONFIG).forEach(cfg => {
-        document.getElementById(cfg.tableId).style.display = 'none';
-      });
-      document.querySelectorAll('.sort-discrepancy-only').forEach(opt => {
-        const hideOpt = (tabName !== 'discrepancy');
-        opt.hidden = hideOpt;
-        opt.disabled = hideOpt;
-      });
-
-      const cfg = TAB_CONFIG[tabName];
-      if (cfg) {
-        document.getElementById(cfg.tableId).style.display = 'table';
-      }
-
-      document.getElementById('tableSearch').value = '';
-      populateBcFilter(getSourceList());
-      applyFilterAndRender();
-    }
-
-    function setDiscrepancyFilter(filterVal) {
-      discrepancyFilter = filterVal;
-      currentPage = 1;
-      applyFilterAndRender();
-    }
-
-    function onBcFilterChange(val) {
-      bcFilter = val;
-      currentPage = 1;
-      applyFilterAndRender();
-    }
-
-    function onSortChange(val) {
-      sortMode = val;
-      currentPage = 1;
-      applyFilterAndRender();
-    }
-
-    function onPageSizeChange(val) {
-      pageSize = parseInt(val, 10) || 0;
-      currentPage = 1;
-      renderCurrentTablePage();
-    }
-
-    function onSearchInput() {
-      currentPage = 1;
-      applyFilterAndRender();
-    }
-
-    function resetTableFilters() {
-      document.getElementById('tableSearch').value = '';
-      bcFilter = 'all';
-      document.getElementById('bcFilterSelect').value = 'all';
-      sortMode = 'default';
-      document.getElementById('sortSelect').value = 'default';
-      discrepancyFilter = 'all';
-      document.getElementById('discrepancyFilterSelect').value = 'all';
-      currentPage = 1;
-      applyFilterAndRender();
-    }
-
-    function getSourceList() {
-      if (!reconResult) return [];
-      const cfg = TAB_CONFIG[activeTab];
-      return cfg ? (reconResult[cfg.sourceKey] || []) : [];
-    }
-
-    function getDiffFields(itm) {
-      if (Array.isArray(itm.diff_fields) && itm.diff_fields.length > 0) {
-        return itm.diff_fields;
-      }
-      const fields = [];
-      if (Math.abs(Number(itm.delta_qty || 0)) > 0.0001) fields.push('qty');
-      if (Math.abs(Number(itm.delta_nilai || 0)) > 100) fields.push('nilai');
-      if (itm.satuan_ceisa && itm.satuan_it && itm.satuan_ceisa !== itm.satuan_it) fields.push('satuan');
-      return fields.length > 0 ? fields : ['qty', 'nilai', 'satuan'];
-    }
-
-    function getSearchableText(item) {
-      const parts = [
-        item.doc_type,
-        item.nomor_daftar,
-        item.tanggal_daftar,
-        item.nomor_aju,
-        item.entitas,
-        item.kode_barang,
-        item.nama_barang,
-        item.status_badge,
-        item.rekomendasi,
-        item.bpb_no,
-        item.direction,
-        item.flag,
-        item.valuta,
-      ];
-      if (Array.isArray(item.items)) {
-        item.items.forEach(sub => {
-          parts.push(sub.kode_barang, sub.item_code, sub.nama_barang, sub.item_name);
-        });
-      }
-      return parts.filter(Boolean).join(' ').toLowerCase();
-    }
-
-    function applyFilterAndRender() {
-      const q = document.getElementById('tableSearch').value.toLowerCase().trim();
-      let list = [...getSourceList()];
-
-      if (bcFilter !== 'all') {
-        list = list.filter(item => item.doc_type === bcFilter);
-      }
-
-      if (activeTab === 'discrepancy' && discrepancyFilter !== 'all') {
-        list = list.filter(item => {
-          if (discrepancyFilter === 'ITEM_PERLU_DITAMBAH' || discrepancyFilter === 'ITEM_TIDAK_ADA_DI_CEISA') {
-            return item.kategori === discrepancyFilter;
-          }
-          return item.kategori === 'SELISIH_QTY_NILAI' && getDiffFields(item).includes(discrepancyFilter);
-        });
-      }
-
-      if (q) {
-        list = list.filter(item => getSearchableText(item).includes(q));
-      }
-
-      if (sortMode === 'doc_asc') {
-        list.sort((a, b) => String(a.nomor_daftar || '').localeCompare(String(b.nomor_daftar || '')));
-      } else if (sortMode === 'date_desc') {
-        list.sort((a, b) => String(b.tanggal_daftar || '').localeCompare(String(a.tanggal_daftar || '')));
-      } else if (sortMode === 'date_asc') {
-        list.sort((a, b) => String(a.tanggal_daftar || '').localeCompare(String(b.tanggal_daftar || '')));
-      } else if (sortMode === 'delta_nilai_desc') {
-        list.sort((a, b) => Math.abs(Number(b.delta_nilai || 0)) - Math.abs(Number(a.delta_nilai || 0)));
-      } else if (sortMode === 'delta_qty_desc') {
-        list.sort((a, b) => Math.abs(Number(b.delta_qty || 0)) - Math.abs(Number(a.delta_qty || 0)));
-      }
-
-      filteredList = list;
-      renderCurrentTablePage();
-    }
-
-    function renderCurrentTablePage() {
-      const total = filteredList.length;
-      const effectiveSize = pageSize > 0 ? pageSize : Math.max(total, 1);
-      const totalPages = Math.ceil(total / effectiveSize) || 1;
-      if (currentPage > totalPages) currentPage = totalPages;
-      if (currentPage < 1) currentPage = 1;
-
-      const startIdx = (currentPage - 1) * effectiveSize;
-      const endIdx = Math.min(startIdx + effectiveSize, total);
-      const pageData = filteredList.slice(startIdx, endIdx);
-
-      document.getElementById('pageInfo').textContent = total === 0
-        ? '0 data'
-        : `${startIdx + 1}\u2013${endIdx} dari ${total} data`;
-      document.getElementById('pageCurrent').textContent = `Hal ${currentPage} / ${totalPages}`;
-      document.getElementById('btnPrev').disabled = (currentPage <= 1);
-      document.getElementById('btnNext').disabled = (currentPage >= totalPages);
-
-      if (activeTab === 'needAdd') {
-        renderNeedAddRows(pageData, startIdx);
-      } else if (activeTab === 'discrepancy') {
-        renderDiscrepancyRows(pageData, startIdx);
-      } else if (activeTab === 'waiting') {
-        renderWaitingRows(pageData, startIdx);
-      } else if (activeTab === 'unmatchedIt') {
-        renderUnmatchedItRows(pageData, startIdx);
-      }
-    }
-
-    function changePage(delta) {
-      currentPage += delta;
-      renderCurrentTablePage();
-      const frame = document.getElementById('tableFrame');
-      if (frame) frame.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function renderEmptyRow(tbody, colspan, defaultMsg) {
-      const hasActiveFilter = (
-        document.getElementById('tableSearch').value.trim() !== '' ||
-        bcFilter !== 'all' ||
-        (activeTab === 'discrepancy' && discrepancyFilter !== 'all')
-      );
-      const td = el('td', { className: 'empty-cell', attrs: { colspan } });
-      if (hasActiveFilter) {
-        td.appendChild(el('div', {}, 'Tidak ada baris yang cocok dengan filter atau pencarian.'));
-        td.appendChild(el('div', { className: 'empty-actions' },
-          el('button', {
-            className: 'btn-link',
-            attrs: { type: 'button' },
-            on: { click: resetTableFilters }
-          }, 'Reset filter')
-        ));
-      } else {
-        td.textContent = defaultMsg;
-      }
-      tbody.appendChild(el('tr', {}, td));
-    }
-
-    function makeDocCell(docType, nomorDaftar, tanggalDaftar) {
-      return el('td', {},
-        el('span', { className: 'bc-tag' }, docType || '-'),
-        el('div', { className: 'mono cell-main' }, nomorDaftar || '-'),
-        el('div', { className: 'cell-sub num' }, tanggalDaftar || '-')
-      );
-    }
-
-    function bindClickableRow(tr, globalIdx) {
-      tr.className = 'clickable-row';
-      tr.setAttribute('tabindex', '0');
-      tr.addEventListener('click', () => openDrawer(globalIdx));
-      tr.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openDrawer(globalIdx);
-        }
-      });
-    }
-
-    function renderNeedAddRows(rows, startIdx) {
-      const tbody = document.querySelector('#tblNeedAdd tbody');
-      tbody.replaceChildren();
-      if (rows.length === 0) {
-        renderEmptyRow(tbody, 6, 'Semua dokumen CEISA sudah dicatat.');
-        return;
-      }
-      rows.forEach((d, i) => {
-        const globalIdx = startIdx + i;
-        const tr = el('tr', {},
-          el('td', { className: 'num' }, globalIdx + 1),
-          makeDocCell(d.doc_type, d.nomor_daftar, d.tanggal_daftar),
-          el('td', {},
-            el('div', { className: 'cell-main' }, d.entitas || '-'),
-            el('div', { className: 'cell-sub mono' }, d.nomor_aju || '-')
-          ),
-          el('td', { className: 'num' },
-            el('div', { className: 'cell-main' }, formatNumber(d.total_qty)),
-            el('div', { className: 'cell-sub' }, `${d.total_items} item`)
-          ),
-          el('td', { className: 'num' }, `${d.valuta || 'IDR'} ${formatCurrency(d.total_nilai)}`),
-          el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
-        );
-        bindClickableRow(tr, globalIdx);
-        tbody.appendChild(tr);
-      });
-    }
-
-    function buildSideRow(label, value) {
-      return el('div', { className: 'side-row' },
-        el('span', { className: 'side-label' }, `${label}: `),
-        el('strong', {}, value)
-      );
-    }
-
-    function renderComparisonCells(itm) {
-      const valuta = itm.valuta || 'IDR';
-      const ceisaTd = el('td', { className: 'num' });
-      const itTd = el('td', { className: 'num' });
-
-      if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
-        ceisaTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_ceisa)));
-        ceisaTd.appendChild(buildSideRow('Satuan', itm.satuan_ceisa || '-'));
-        ceisaTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_ceisa)}`));
-        itTd.appendChild(el('span', { className: 'side-missing' }, 'Tidak tercatat'));
-        return { ceisaTd, itTd };
-      }
-
-      if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
-        ceisaTd.appendChild(el('span', { className: 'side-missing' }, 'Tidak tercatat'));
-        itTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_it)));
-        itTd.appendChild(buildSideRow('Satuan', itm.satuan_it || '-'));
-        itTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_it)}`));
-        return { ceisaTd, itTd };
-      }
-
-      const fields = getDiffFields(itm);
-      if (fields.includes('qty')) {
-        ceisaTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_ceisa)));
-        itTd.appendChild(buildSideRow('Qty', formatNumber(itm.qty_it)));
-      }
-      if (fields.includes('nilai')) {
-        ceisaTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_ceisa)}`));
-        itTd.appendChild(buildSideRow('Nilai', `${valuta} ${formatCurrency(itm.nilai_it)}`));
-      }
-      if (fields.includes('satuan')) {
-        ceisaTd.appendChild(buildSideRow('Satuan', itm.satuan_ceisa || '-'));
-        itTd.appendChild(buildSideRow('Satuan', itm.satuan_it || '-'));
-      }
-      return { ceisaTd, itTd };
-    }
-
-    function buildRecommendationCell(itm) {
-      const td = el('td');
-
-      if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
-        td.appendChild(el('div', { className: 'rec-row' },
-          el('span', { className: 'rec-delta rec-delta-plus' }, '+ Tambah'),
-          el('span', { className: 'rec-action' },
-            'Input ',
-            el('span', { className: 'mono', attrs: { style: 'font-weight:600; color:#18181b;' } }, itm.kode_barang || '-'),
-            ' ke dok ',
-            el('span', { className: 'mono' }, itm.nomor_daftar || '-')
-          )
-        ));
-        return td;
-      }
-
-      if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
-        td.appendChild(el('div', { className: 'rec-row' },
-          el('span', { className: 'rec-delta rec-delta-minus' }, 'Periksa'),
-          el('span', { className: 'rec-action' },
-            el('span', { className: 'mono', attrs: { style: 'font-weight:600; color:#18181b;' } }, itm.kode_barang || '-'),
-            ' tidak ada di CEISA'
-          )
-        ));
-        return td;
-      }
-
-      if (itm.kategori !== 'SELISIH_QTY_NILAI') {
-        td.appendChild(el('div', { className: 'cell-sub' }, itm.rekomendasi || '-'));
-        return td;
-      }
-
-      const fields = getDiffFields(itm);
-      const valuta = itm.valuta || 'IDR';
-      let rendered = 0;
-
-      if (fields.includes('qty')) {
-        const delta = Number(itm.delta_qty || 0);
-        const absVal = Math.abs(delta);
-        const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
-        const sign = delta < 0 ? '-' : '+';
-        const action = delta < 0 ? `Tambah ${formatNumber(absVal)} di IT` : `Kurangi ${formatNumber(absVal)} di IT`;
-        td.appendChild(el('div', { className: 'rec-row' },
-          el('span', { className: 'rec-label' }, 'Qty:'),
-          el('span', { className: `rec-delta ${deltaClass}` }, `${sign}${formatNumber(absVal)}`),
-          el('span', { className: 'rec-action' }, `(${action})`)
-        ));
-        rendered++;
-      }
-
-      if (fields.includes('nilai')) {
-        const delta = Number(itm.delta_nilai || 0);
-        const absVal = Math.abs(delta);
-        const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
-        const sign = delta < 0 ? '-' : '+';
-        const action = delta < 0 ? 'Tambah di IT' : 'Kurangi di IT';
-        td.appendChild(el('div', { className: 'rec-row' },
-          el('span', { className: 'rec-label' }, 'Nilai:'),
-          el('span', { className: `rec-delta ${deltaClass}` }, `${sign}${valuta} ${formatCurrency(absVal)}`),
-          el('span', { className: 'rec-action' }, `(${action})`)
-        ));
-        rendered++;
-      }
-
-      if (fields.includes('satuan')) {
-        td.appendChild(el('div', { className: 'rec-row' },
-          el('span', { className: 'rec-label' }, 'Satuan:'),
-          el('span', { className: 'mono', attrs: { style: 'font-weight:600;' } },
-            `${itm.satuan_it || '-'} \u2192 ${itm.satuan_ceisa || '-'}`)
-        ));
-        rendered++;
-      }
-
-      if (rendered === 0) {
-        td.appendChild(el('div', { className: 'cell-sub' }, itm.rekomendasi || '-'));
-      }
-      return td;
-    }
-
-    function renderDiscrepancyRows(rows, startIdx) {
-      const tbody = document.querySelector('#tblDiscrepancy tbody');
-      tbody.replaceChildren();
-      if (rows.length === 0) {
-        renderEmptyRow(tbody, 7, 'Tidak ada selisih item.');
-        return;
-      }
-      rows.forEach((itm, i) => {
-        const globalIdx = startIdx + i;
-        const dotClass = itm.kategori === 'SELISIH_QTY_NILAI' ? 'dot-amber' : 'dot-red';
-        const { ceisaTd, itTd } = renderComparisonCells(itm);
-
-        const tr = el('tr', {},
-          el('td', { className: 'num' }, globalIdx + 1),
-          makeDocCell(itm.doc_type, itm.nomor_daftar, itm.tanggal_daftar),
-          el('td', {},
-            el('div', { className: 'mono cell-main' }, itm.kode_barang || '-'),
-            el('div', { className: 'cell-sub' }, itm.nama_barang || '-')
-          ),
-          el('td', {},
-            el('span', { className: 'status-inline' },
-              el('span', { className: `dot ${dotClass}` }),
-              el('span', {}, itm.status_badge || '-')
-            )
-          ),
-          ceisaTd,
-          itTd,
-          buildRecommendationCell(itm)
-        );
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderWaitingRows(rows, startIdx) {
-      const tbody = document.querySelector('#tblWaiting tbody');
-      tbody.replaceChildren();
-      if (rows.length === 0) {
-        renderEmptyRow(tbody, 7, 'Tidak ada dokumen yang menunggu file CEISA.');
-        return;
-      }
-      rows.forEach((d, i) => {
-        const globalIdx = startIdx + i;
-        const tr = el('tr', {},
-          el('td', { className: 'num' }, globalIdx + 1),
-          makeDocCell(d.doc_type, d.nomor_daftar, d.tanggal_daftar),
-          el('td', {}, d.entitas || '-'),
-          el('td', {},
-            el('div', { className: 'mono' }, d.bpb_no || '-'),
-            el('div', { className: 'cell-sub' }, d.direction || '')
-          ),
-          el('td', { className: 'num' },
-            el('div', { className: 'cell-main' }, formatNumber(d.total_qty)),
-            el('div', { className: 'cell-sub' }, `${d.total_items} item`)
-          ),
-          el('td', {},
-            el('span', { className: 'status-inline' },
-              el('span', { className: 'dot dot-purple' }),
-              el('span', {}, d.flag || 'Menunggu CEISA')
-            ),
-            el('div', { className: 'cell-sub' }, d.rekomendasi || '')
-          ),
-          el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
-        );
-        bindClickableRow(tr, globalIdx);
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderUnmatchedItRows(rows, startIdx) {
-      const tbody = document.querySelector('#tblUnmatchedIt tbody');
-      tbody.replaceChildren();
-      if (rows.length === 0) {
-        renderEmptyRow(tbody, 7, 'Semua dokumen IT Inventory ditemukan di CEISA.');
-        return;
-      }
-      rows.forEach((d, i) => {
-        const globalIdx = startIdx + i;
-        const tr = el('tr', {},
-          el('td', { className: 'num' }, globalIdx + 1),
-          makeDocCell(d.doc_type, d.nomor_daftar, d.tanggal_daftar),
-          el('td', {}, d.entitas || '-'),
-          el('td', {},
-            el('div', { className: 'mono' }, d.bpb_no || '-'),
-            el('div', { className: 'cell-sub' }, d.direction || '')
-          ),
-          el('td', { className: 'num' },
-            el('div', { className: 'cell-main' }, `${formatNumber(d.total_qty)} (${d.total_items} item)`),
-            el('div', { className: 'cell-sub' }, `${d.valuta || 'IDR'} ${formatCurrency(d.total_nilai)}`)
-          ),
-          el('td', {},
-            el('span', { className: 'status-inline' },
-              el('span', { className: 'dot dot-orange' }),
-              el('span', {}, 'Tidak Ada di CEISA')
-            ),
-            el('div', { className: 'cell-sub' }, d.rekomendasi || '-')
-          ),
-          el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
-        );
-        bindClickableRow(tr, globalIdx);
-        tbody.appendChild(tr);
-      });
-    }
-
-    /* Drawers */
-    function openDrawer(globalIdx) {
-      const doc = filteredList[globalIdx];
-      if (!doc || !doc.items) return;
-
-      document.getElementById('drawerTitle').textContent = `${doc.doc_type} \u00b7 No. Daftar ${doc.nomor_daftar || '-'}`;
-      const subPrefix = doc.nomor_aju ? `No. Aju: ${doc.nomor_aju}` : `No. Bukti/BPB: ${doc.bpb_no || '-'}`;
-      document.getElementById('drawerSub').textContent = `${subPrefix} \u00b7 ${doc.entitas || '-'}`;
-
-      const metaStrip = document.getElementById('drawerMeta');
-      metaStrip.replaceChildren(
-        el('span', {}, 'Tanggal: ', el('strong', {}, doc.tanggal_daftar || '-')),
-        el('span', {}, 'Total Item: ', el('strong', {}, formatNumber(doc.total_items))),
-        el('span', {}, 'Total Qty: ', el('strong', {}, formatNumber(doc.total_qty))),
-        el('span', {}, 'Total Nilai: ', el('strong', {}, `${doc.valuta || 'IDR'} ${formatCurrency(doc.total_nilai)}`))
-      );
-
-      const tbody = document.querySelector('#tblDrawer tbody');
-      tbody.replaceChildren();
-      doc.items.forEach(itm => {
-        const seriOrRow = itm.seri_barang || (itm.row ? `Baris ${itm.row}` : '-');
-        const kode = itm.kode_barang || itm.item_code || '-';
-        const nama = itm.nama_barang || itm.item_name || '-';
-        const satuan = itm.satuan || itm.unit || '-';
-        const valuta = itm.valuta || doc.valuta || 'IDR';
-        tbody.appendChild(el('tr', {},
-          el('td', { className: 'num' }, seriOrRow),
-          el('td', { className: 'mono' }, el('strong', {}, kode)),
-          el('td', {}, nama),
-          el('td', {}, satuan),
-          el('td', { className: 'num' }, el('strong', {}, formatNumber(itm.qty))),
-          el('td', { className: 'num' }, `${valuta} ${formatCurrency(itm.nilai)}`)
-        ));
-      });
-
-      document.getElementById('detailDrawer').classList.add('open');
-    }
-
-    function openGuideDrawer() {
-      document.getElementById('guideDrawer').classList.add('open');
-    }
-
-    function closeDrawer(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function showLoading(msg, sub = '') {
-      document.getElementById('loadingMsg').textContent = msg;
-      document.getElementById('loadingSub').textContent = sub;
-      document.getElementById('loadingOverlay').style.display = 'flex';
-    }
-
-    function hideLoading() {
-      document.getElementById('loadingOverlay').style.display = 'none';
-    }
-
-    function setupDrag(id, type) {
-      const zone = document.getElementById(id);
-      const promptEl = document.getElementById(type === 'ceisa' ? 'dzCeisaPrompt' : 'dzItPrompt');
-      const defaultPrompt = promptEl.textContent;
-
-      zone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        zone.classList.add('dragover');
-        promptEl.textContent = 'Lepas file untuk menambahkan';
-      });
-      zone.addEventListener('dragleave', () => {
-        zone.classList.remove('dragover');
-        promptEl.textContent = defaultPrompt;
-      });
-      zone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        zone.classList.remove('dragover');
-        promptEl.textContent = defaultPrompt;
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-          handleFileChange(type, e.dataTransfer.files);
-        }
-      });
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeDrawer('detailDrawer');
-        closeDrawer('guideDrawer');
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      setupDrag('dzCeisa', 'ceisa');
-      setupDrag('dzIt', 'it');
-      switchView('upload');
-    });
-  </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

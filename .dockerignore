@@ -1,5 +1,8 @@
 .git
 .gitignore
+.env
+.env.*
+!.env.example
 .venv
 venv
 env
@@ -9,7 +12,11 @@ __pycache__
 *.pyd
 *.xlsx
 *.xls
+*.sqlite*
 Hasil_Rekonsiliasi*
+deploy
+tests
+docker-compose.yml
 .vscode
 .idea
 *.log

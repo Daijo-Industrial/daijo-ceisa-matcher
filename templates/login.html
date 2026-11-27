@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login · daijo-ceisa-matcher</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">daijo-ceisa-matcher</div>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <section class="login-card">
+      <h1 class="login-title">Masuk Operator</h1>
+      <p class="login-sub">Gunakan kredensial operator untuk mengakses rekonsiliasi CEISA.</p>
+
+      {% if error %}
+      <div class="banner visible banner-error" role="alert">
+        <span>{{ error }}</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="/login">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-input" type="text" id="username" name="username" required autocomplete="username" autofocus>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-input" type="password" id="password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
