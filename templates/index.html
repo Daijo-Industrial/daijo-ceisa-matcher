@@ -55,15 +55,6 @@
       font-size: 0.8125rem;
       color: var(--text-muted);
     }
-    .header-tag {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #475569;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.625rem;
-      border-radius: 4px;
-    }
 
     main {
       flex: 1;
@@ -115,6 +106,15 @@
       padding: 0.25rem 0.5rem;
       font-size: 0.75rem;
       font-weight: 500;
+    }
+    .btn:focus-visible,
+    .direction-card:focus-visible,
+    .metric-card:focus-visible,
+    .filter-chip:focus-visible,
+    .back-to-top:focus-visible,
+    .modal-close:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     /* ========================================================
@@ -267,12 +267,25 @@
     }
     .expect-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 0.75rem;
       margin-bottom: 1rem;
     }
-    @media (max-width: 800px) {
+    @media (max-width: 1100px) {
+      .expect-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
       .expect-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .guide-box code,
+    .attention-list code,
+    .guide-details-body code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 0.08rem 0.3rem;
+      border-radius: 3px;
     }
     .expect-tile {
       border: 1px solid var(--border);
@@ -357,23 +370,6 @@
       line-height: 1.4;
     }
 
-    .spec-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.75rem;
-      margin-top: 0.75rem;
-      font-size: 0.75rem;
-      color: #334155;
-    }
-    .spec-box ul {
-      margin-left: 1.25rem;
-      margin-top: 0.25rem;
-    }
-    .spec-box li {
-      margin-bottom: 0.2rem;
-    }
-
     .file-input-hidden {
       display: none;
     }
@@ -386,6 +382,24 @@
       margin-top: 0.75rem;
       border-top: 1px solid var(--border);
       padding-top: 0.5rem;
+    }
+    .file-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+    .file-clear {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .file-list-items {
       max-height: 110px;
       overflow-y: auto;
     }
@@ -452,11 +466,14 @@
     /* Summary Metric Cards */
     .metric-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 1rem;
       margin-bottom: 2rem;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 1100px) {
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
       .metric-grid { grid-template-columns: 1fr; }
     }
 
@@ -499,7 +516,7 @@
     .badge-need-add { background: #fef3c7; color: #92400e; }
     .badge-discrepancy { background: #fee2e2; color: #991b1b; }
     .badge-waiting { background: #ede9fe; color: #5b21b6; }
-    .badge-matched { background: #d1fae5; color: #065f46; }
+    .badge-unmatched { background: #ffedd5; color: #9a3412; }
 
     .metric-val {
       font-size: 2rem;
@@ -626,6 +643,20 @@
       background: #f8fafc;
       box-shadow: inset 0 -1px 0 var(--border);
     }
+    .table-section th:first-child,
+    .table-section td:first-child {
+      white-space: nowrap;
+      padding-left: 0.65rem;
+      padding-right: 0.5rem;
+    }
+    @media (max-width: 960px) {
+      .table-section {
+        overflow-x: auto;
+      }
+      .table-section table {
+        min-width: 880px;
+      }
+    }
     .status-pill {
       display: inline-block;
       font-size: 0.75rem;
@@ -645,6 +676,10 @@
     .status-waiting {
       background: #ede9fe;
       color: #5b21b6;
+    }
+    .status-unmatched {
+      background: #ffedd5;
+      color: #9a3412;
     }
     .side-row {
       margin-bottom: 0.2rem;
@@ -749,8 +784,6 @@
       color: #334155;
       margin-bottom: 0.2rem;
     }
-    .delta-plus { color: #047857; font-weight: 600; }
-    .delta-minus { color: #b91c1c; font-weight: 600; }
     .cell-subtext {
       font-size: 0.75rem;
       color: var(--text-muted);
@@ -803,8 +836,15 @@
       align-items: center;
     }
     .modal-body {
-      padding: 1.25rem;
+      padding: 0 1.25rem 1.25rem;
       overflow-y: auto;
+    }
+    #tblModal thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #f8fafc;
+      box-shadow: inset 0 -1px 0 var(--border);
     }
     .modal-close {
       background: none;
@@ -928,6 +968,10 @@
           <div class="expect-tile-desc">Jenis BC di IT Inv belum diunggah pembandingnya.</div>
         </div>
         <div class="expect-tile">
+          <div class="expect-tile-title">Tidak Ada di CEISA</div>
+          <div class="expect-tile-desc">Ada di IT Inv, nomor tak ditemukan di CEISA.</div>
+        </div>
+        <div class="expect-tile">
           <div class="expect-tile-title">Export Excel (.xlsx)</div>
           <div class="expect-tile-desc">Laporan lengkap 5 sheet siap unduh.</div>
         </div>
@@ -959,11 +1003,11 @@
 
       <div class="step-label">Langkah 1 &bull; Pilih Jenis IT Inventory</div>
       <div class="direction-grid">
-        <button type="button" class="direction-card" id="dirMasuk" onclick="selectDirection('masuk')">
+        <button type="button" class="direction-card" id="dirMasuk" aria-pressed="false" onclick="selectDirection('masuk')">
           <div class="direction-card-title">Pemasukan Barang (Masuk)</div>
           <div class="direction-card-desc">Bandingkan Laporan Pemasukan IT Inventory (.xls) dengan CEISA BC 4.0, BC 2.7, BC 2.3 periode yang sama.</div>
         </button>
-        <button type="button" class="direction-card" id="dirKeluar" onclick="selectDirection('keluar')">
+        <button type="button" class="direction-card" id="dirKeluar" aria-pressed="false" onclick="selectDirection('keluar')">
           <div class="direction-card-title">Pengeluaran Barang (Keluar)</div>
           <div class="direction-card-desc">Bandingkan Laporan Pengeluaran IT Inventory (.xls) dengan CEISA BC 4.1, BC 3.0, BC 2.7, BC 2.5 periode yang sama.</div>
         </button>
@@ -980,7 +1024,7 @@
             </div>
           </div>
           <div>
-            <input type="file" id="inputCeisa" multiple accept=".xlsx" class="file-input-hidden" onchange="handleFileChange('ceisa', this.files)">
+            <input type="file" id="inputCeisa" multiple accept=".xlsx" class="file-input-hidden" onchange="handleFileChange('ceisa', this.files, this)">
             <button type="button" class="btn btn-secondary file-select-btn" onclick="document.getElementById('inputCeisa').click()">
               Pilih File CEISA (.xlsx)
             </button>
@@ -997,7 +1041,7 @@
             </div>
           </div>
           <div>
-            <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden" onchange="handleFileChange('it', this.files)">
+            <input type="file" id="inputIt" multiple accept=".xls" class="file-input-hidden" onchange="handleFileChange('it', this.files, this)">
             <button type="button" class="btn btn-secondary file-select-btn" onclick="document.getElementById('inputIt').click()">
               Pilih File IT Inventory (.xls)
             </button>
@@ -1032,7 +1076,7 @@
         </div>
       </div>
 
-      <!-- 3 Key Action Metrics -->
+      <!-- 4 Key Action Metrics -->
       <div class="metric-grid">
         <!-- Card 1: Perlu Ditambah -->
         <div class="metric-card active" id="cardNeedAdd" onclick="setTab('needAdd')">
@@ -1054,7 +1098,7 @@
           </div>
           <div class="metric-val" id="valDiscrepancy">0</div>
           <div class="metric-desc">
-            Item barang yang jumlah Quantity, Nilai Rupiah, atau Satuannya berbeda dengan CEISA.
+            Item barang yang jumlah Quantity, Nilai, atau Satuannya berbeda dengan CEISA.
           </div>
         </div>
 
@@ -1065,8 +1109,20 @@
             <span class="metric-badge badge-waiting">Non-CEISA Batch</span>
           </div>
           <div class="metric-val" id="valWaiting">0</div>
+          <div class="metric-desc" id="descWaiting">
+            Dokumen internal yang jenisnya belum diunggah file CEISA pembandingnya.
+          </div>
+        </div>
+
+        <!-- Card 4: IT Inv Tidak Ada di CEISA -->
+        <div class="metric-card" id="cardUnmatchedIt" onclick="setTab('unmatchedIt')">
+          <div class="metric-card-top">
+            <span class="metric-label">Tidak Ada di CEISA</span>
+            <span class="metric-badge badge-unmatched">Perlu Cek Dokumen</span>
+          </div>
+          <div class="metric-val" id="valUnmatchedIt">0</div>
           <div class="metric-desc">
-            Dokumen internal yang jenisnya belum diunggah file CEISA pembandingnya (misal BC 2.3 impor).
+            Dokumen di IT Inventory yang jenis BC-nya sudah diunggah namun nomor daftarnya tidak ada di CEISA.
           </div>
         </div>
       </div>
@@ -1098,7 +1154,7 @@
         <!-- Table 1: Dokumen Belum Diinput -->
         <table id="tblNeedAdd">
           <colgroup>
-            <col style="width: 5%;">
+            <col style="width: 52px;">
             <col style="width: 18%;">
             <col style="width: 27%;">
             <col style="width: 20%;">
@@ -1109,7 +1165,7 @@
             <tr>
               <th>No</th>
               <th>Dokumen Pabean</th>
-              <th>Nomor Aju & Pemasok / Penerima</th>
+              <th>Nomor Aju &amp; Pemasok / Penerima</th>
               <th>Kuantitas</th>
               <th>Total Nilai</th>
               <th style="text-align: right;">Detail</th>
@@ -1121,13 +1177,13 @@
         <!-- Table 2: Selisih Item (CEISA vs IT Inventory) -->
         <table id="tblDiscrepancy" style="display: none;">
           <colgroup>
-            <col style="width: 4%;">
+            <col style="width: 52px;">
             <col style="width: 13%;">
             <col style="width: 20%;">
             <col style="width: 13%;">
             <col style="width: 16%;">
-            <col style="width: 17%;">
-            <col style="width: 17%;">
+            <col style="width: 16%;">
+            <col style="width: 18%;">
           </colgroup>
           <thead>
             <tr>
@@ -1146,12 +1202,12 @@
         <!-- Table 3: Menunggu CEISA -->
         <table id="tblWaiting" style="display: none;">
           <colgroup>
-            <col style="width: 5%;">
-            <col style="width: 20%;">
-            <col style="width: 25%;">
+            <col style="width: 52px;">
+            <col style="width: 19%;">
+            <col style="width: 24%;">
             <col style="width: 15%;">
             <col style="width: 15%;">
-            <col style="width: 20%;">
+            <col style="width: 22%;">
           </colgroup>
           <thead>
             <tr>
@@ -1161,6 +1217,31 @@
               <th>No. Bukti / BPB</th>
               <th>Kuantitas</th>
               <th>Status Flag</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <!-- Table 4: Dokumen IT Inventory Tidak Ditemukan di CEISA -->
+        <table id="tblUnmatchedIt" style="display: none;">
+          <colgroup>
+            <col style="width: 52px;">
+            <col style="width: 16%;">
+            <col style="width: 21%;">
+            <col style="width: 13%;">
+            <col style="width: 15%;">
+            <col style="width: 23%;">
+            <col style="width: 10%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Dokumen IT Inv</th>
+              <th>Pemasok / Penerima</th>
+              <th>No. Bukti / BPB</th>
+              <th>Kuantitas &amp; Nilai</th>
+              <th>Rekomendasi</th>
+              <th style="text-align: right;">Detail</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -1180,31 +1261,33 @@
   </main>
 
   <!-- Modal Detail Item -->
-  <div class="modal-overlay" id="itemModal">
+  <div class="modal-overlay" id="itemModal" onclick="if (event.target === this) closeModal()">
     <div class="modal-box">
       <div class="modal-header">
         <div>
           <h3 id="modalTitle" style="font-size: 1rem; font-weight: 700;">Detail Item Barang</h3>
           <p id="modalSub" style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Dokumen Pabean CEISA</p>
         </div>
-        <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
+        <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup modal">&times;</button>
       </div>
       <div class="modal-body">
         <table id="tblModal">
           <colgroup>
-            <col style="width: 8%;">
-            <col style="width: 25%;">
-            <col style="width: 35%;">
-            <col style="width: 14%;">
-            <col style="width: 18%;">
+            <col style="width: 56px;">
+            <col style="width: 20%;">
+            <col style="width: 32%;">
+            <col style="width: 11%;">
+            <col style="width: 13%;">
+            <col style="width: 16%;">
           </colgroup>
           <thead>
             <tr>
-              <th>Seri</th>
+              <th>Seri / Baris</th>
               <th>Kode Barang</th>
               <th>Uraian Barang</th>
               <th>Satuan</th>
               <th>Quantity</th>
+              <th>Nilai</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -1246,7 +1329,9 @@
       document.getElementById('resultsView').style.display = (view === 'results') ? 'block' : 'none';
       document.getElementById('btnGuide').style.display = (view === 'welcome') ? 'none' : 'inline-flex';
       document.getElementById('btnBackToResults').style.display =
-        (view === 'welcome' && reconResult && lastNonWelcomeView === 'results') ? 'inline-flex' : 'none';
+        (view === 'welcome' && reconResult) ? 'inline-flex' : 'none';
+      window.scrollTo({ top: 0 });
+      updateBackToTopVisibility();
     }
 
     function openGuide() {
@@ -1266,12 +1351,22 @@
     }
 
     function selectDirection(dir) {
+      if (selectedDirection && selectedDirection !== dir && (ceisaFiles.length > 0 || itFiles.length > 0)) {
+        const confirmed = confirm('Mengganti jenis IT Inventory akan mengosongkan file yang sudah dipilih. Lanjutkan?');
+        if (!confirmed) return;
+        clearFiles('ceisa');
+        clearFiles('it');
+      }
+
       selectedDirection = dir;
-      document.getElementById('dirMasuk').classList.toggle('active', dir === 'masuk');
-      document.getElementById('dirKeluar').classList.toggle('active', dir === 'keluar');
+      const isMasuk = (dir === 'masuk');
+      document.getElementById('dirMasuk').classList.toggle('active', isMasuk);
+      document.getElementById('dirKeluar').classList.toggle('active', !isMasuk);
+      document.getElementById('dirMasuk').setAttribute('aria-pressed', String(isMasuk));
+      document.getElementById('dirKeluar').setAttribute('aria-pressed', String(!isMasuk));
       document.getElementById('uploadContainer').classList.remove('locked');
 
-      if (dir === 'masuk') {
+      if (isMasuk) {
         document.getElementById('uploadStepLabel').innerText = 'Langkah 2 • Unggah File CEISA & IT Inventory (Pemasukan / Masuk)';
         document.getElementById('ceisaZoneDesc').innerText = 'Dokumen CEISA Masuk: BC 4.0, BC 2.7, BC 2.3';
         document.getElementById('itZoneTitle').innerText = 'File IT Inventory Masuk (.xls)';
@@ -1311,7 +1406,26 @@
       return Number(num).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
-    function handleFileChange(type, fileList) {
+    function resetFileInput(type) {
+      const inputId = type === 'ceisa' ? 'inputCeisa' : 'inputIt';
+      const input = document.getElementById(inputId);
+      if (input) input.value = '';
+    }
+
+    function mergeUniqueFiles(existing, incoming) {
+      const seen = new Set(existing.map(f => `${f.name}::${f.size}`));
+      const merged = [...existing];
+      incoming.forEach(f => {
+        const key = `${f.name}::${f.size}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          merged.push(f);
+        }
+      });
+      return merged;
+    }
+
+    function handleFileChange(type, fileList, inputEl) {
       const expectedExt = type === 'ceisa' ? '.xlsx' : '.xls';
       const allFiles = Array.from(fileList);
       const validFiles = allFiles.filter(f => f.name.toLowerCase().endsWith(expectedExt));
@@ -1323,13 +1437,16 @@
         alert(`File ${label} harus berekstensi ${expectedExt}. File dilewati: ${names}`);
       }
 
-      if (type === 'ceisa') {
-        ceisaFiles = validFiles;
-        renderFiles('listCeisa', ceisaFiles, 'ceisa');
-      } else {
-        itFiles = validFiles;
-        renderFiles('listIt', itFiles, 'it');
+      if (validFiles.length > 0) {
+        if (type === 'ceisa') {
+          ceisaFiles = mergeUniqueFiles(ceisaFiles, validFiles);
+          renderFiles('listCeisa', ceisaFiles, 'ceisa');
+        } else {
+          itFiles = mergeUniqueFiles(itFiles, validFiles);
+          renderFiles('listIt', itFiles, 'it');
+        }
       }
+      if (inputEl) inputEl.value = '';
       checkCanSubmit();
     }
 
@@ -1338,6 +1455,16 @@
       el.innerHTML = '';
       if (list.length > 0) {
         el.style.display = 'block';
+        const hdr = document.createElement('div');
+        hdr.className = 'file-list-header';
+        hdr.innerHTML = `
+          <span>${list.length} file dipilih</span>
+          <button type="button" class="file-clear" onclick="clearFiles('${type}')">Kosongkan</button>
+        `;
+        el.appendChild(hdr);
+
+        const itemsBox = document.createElement('div');
+        itemsBox.className = 'file-list-items';
         list.forEach((f, idx) => {
           const safeName = escapeHtml(f.name);
           const div = document.createElement('div');
@@ -1346,8 +1473,9 @@
             <span class="file-name" title="${safeName}">${safeName} <span style="color:#64748b; font-weight:normal;">(${(f.size/1024).toFixed(1)} KB)</span></span>
             <button type="button" class="file-remove" onclick="removeFile('${type}', ${idx})">Hapus</button>
           `;
-          el.appendChild(div);
+          itemsBox.appendChild(div);
         });
+        el.appendChild(itemsBox);
       } else {
         el.style.display = 'none';
       }
@@ -1361,6 +1489,19 @@
         itFiles.splice(idx, 1);
         renderFiles('listIt', itFiles, 'it');
       }
+      resetFileInput(type);
+      checkCanSubmit();
+    }
+
+    function clearFiles(type) {
+      if (type === 'ceisa') {
+        ceisaFiles = [];
+        renderFiles('listCeisa', ceisaFiles, 'ceisa');
+      } else {
+        itFiles = [];
+        renderFiles('listIt', itFiles, 'it');
+      }
+      resetFileInput(type);
       checkCanSubmit();
     }
 
@@ -1417,6 +1558,33 @@
       }
     }
 
+    const TAB_CONFIG = {
+      needAdd: {
+        cardId: 'cardNeedAdd',
+        tableId: 'tblNeedAdd',
+        heading: 'Dokumen CEISA yang Harus Diinput ke IT Inventory',
+        sourceKey: 'perlu_ditambah_docs',
+      },
+      discrepancy: {
+        cardId: 'cardDiscrepancy',
+        tableId: 'tblDiscrepancy',
+        heading: 'Item Barang yang Mengalami Selisih (Qty, Nilai, atau Satuan)',
+        sourceKey: 'perlu_diperbaiki_items',
+      },
+      waiting: {
+        cardId: 'cardWaiting',
+        tableId: 'tblWaiting',
+        heading: 'Dokumen IT Inventory yang Menunggu File CEISA',
+        sourceKey: 'menunggu_ceisa_docs',
+      },
+      unmatchedIt: {
+        cardId: 'cardUnmatchedIt',
+        tableId: 'tblUnmatchedIt',
+        heading: 'Dokumen IT Inventory yang Nomornya Tidak Ditemukan di CEISA',
+        sourceKey: 'unmatched_it_docs',
+      },
+    };
+
     function showResults(data) {
       switchView('results');
 
@@ -1428,6 +1596,11 @@
       document.getElementById('valNeedAdd').innerText = formatNumber(s.perlu_ditambah_docs_count);
       document.getElementById('valDiscrepancy').innerText = formatNumber(s.perlu_diperbaiki_items_count);
       document.getElementById('valWaiting').innerText = formatNumber(s.menunggu_ceisa_docs_count);
+      document.getElementById('valUnmatchedIt').innerText = formatNumber(s.unmatched_it_docs_count);
+
+      const waitingExample = s.direction === 'KELUAR' ? 'BC 2.7 / BC 3.0 / BC 2.5' : 'BC 2.3 / BC 2.7';
+      document.getElementById('descWaiting').innerText =
+        `Dokumen internal yang jenisnya belum diunggah file CEISA pembandingnya (misal ${waitingExample}).`;
 
       setTab('needAdd');
     }
@@ -1442,26 +1615,21 @@
       discrepancyFilter = 'all';
 
       document.querySelectorAll('.metric-card').forEach(c => c.classList.remove('active'));
-      document.getElementById('tblNeedAdd').style.display = 'none';
-      document.getElementById('tblDiscrepancy').style.display = 'none';
-      document.getElementById('tblWaiting').style.display = 'none';
+      Object.values(TAB_CONFIG).forEach(cfg => {
+        document.getElementById(cfg.tableId).style.display = 'none';
+      });
       document.getElementById('discrepancyFilters').style.display = (tabName === 'discrepancy') ? 'flex' : 'none';
       document.querySelectorAll('#discrepancyFilters .filter-chip').forEach(chip => {
-        chip.classList.toggle('active', chip.dataset.filter === 'all');
+        const isAll = chip.dataset.filter === 'all';
+        chip.classList.toggle('active', isAll);
+        chip.setAttribute('aria-pressed', String(isAll));
       });
 
-      if (tabName === 'needAdd') {
-        document.getElementById('cardNeedAdd').classList.add('active');
-        document.getElementById('tblNeedAdd').style.display = 'table';
-        document.getElementById('tableHeading').innerText = 'Dokumen CEISA yang Harus Diinput ke IT Inventory';
-      } else if (tabName === 'discrepancy') {
-        document.getElementById('cardDiscrepancy').classList.add('active');
-        document.getElementById('tblDiscrepancy').style.display = 'table';
-        document.getElementById('tableHeading').innerText = 'Item Barang yang Mengalami Selisih (Qty, Nilai, atau Satuan)';
-      } else if (tabName === 'waiting') {
-        document.getElementById('cardWaiting').classList.add('active');
-        document.getElementById('tblWaiting').style.display = 'table';
-        document.getElementById('tableHeading').innerText = 'Dokumen IT Inventory yang Menunggu File CEISA';
+      const cfg = TAB_CONFIG[tabName];
+      if (cfg) {
+        document.getElementById(cfg.cardId).classList.add('active');
+        document.getElementById(cfg.tableId).style.display = 'table';
+        document.getElementById('tableHeading').innerText = cfg.heading;
       }
 
       document.getElementById('tableSearch').value = '';
@@ -1472,7 +1640,9 @@
       discrepancyFilter = filterVal;
       currentPage = 1;
       document.querySelectorAll('#discrepancyFilters .filter-chip').forEach(chip => {
-        chip.classList.toggle('active', chip.dataset.filter === filterVal);
+        const active = chip.dataset.filter === filterVal;
+        chip.classList.toggle('active', active);
+        chip.setAttribute('aria-pressed', String(active));
       });
       applyFilterAndRender();
     }
@@ -1490,10 +1660,8 @@
 
     function getSourceList() {
       if (!reconResult) return [];
-      if (activeTab === 'needAdd') return reconResult.perlu_ditambah_docs || [];
-      if (activeTab === 'discrepancy') return reconResult.perlu_diperbaiki_items || [];
-      if (activeTab === 'waiting') return reconResult.menunggu_ceisa_docs || [];
-      return [];
+      const cfg = TAB_CONFIG[activeTab];
+      return cfg ? (reconResult[cfg.sourceKey] || []) : [];
     }
 
     function getDiffFields(itm) {
@@ -1505,6 +1673,30 @@
       if (Math.abs(Number(itm.delta_nilai || 0)) > 100) fields.push('nilai');
       if (itm.satuan_ceisa && itm.satuan_it && itm.satuan_ceisa !== itm.satuan_it) fields.push('satuan');
       return fields.length > 0 ? fields : ['qty', 'nilai', 'satuan'];
+    }
+
+    function getSearchableText(item) {
+      const parts = [
+        item.doc_type,
+        item.nomor_daftar,
+        item.tanggal_daftar,
+        item.nomor_aju,
+        item.entitas,
+        item.kode_barang,
+        item.nama_barang,
+        item.status_badge,
+        item.rekomendasi,
+        item.bpb_no,
+        item.direction,
+        item.flag,
+        item.valuta,
+      ];
+      if (Array.isArray(item.items)) {
+        item.items.forEach(sub => {
+          parts.push(sub.kode_barang, sub.item_code, sub.nama_barang, sub.item_name);
+        });
+      }
+      return parts.filter(Boolean).join(' ').toLowerCase();
     }
 
     function applyFilterAndRender() {
@@ -1521,7 +1713,7 @@
       }
 
       if (q) {
-        list = list.filter(item => JSON.stringify(item).toLowerCase().includes(q));
+        list = list.filter(item => getSearchableText(item).includes(q));
       }
 
       filteredList = list;
@@ -1556,12 +1748,18 @@
         renderDiscrepancyRows(pageData, startIdx);
       } else if (activeTab === 'waiting') {
         renderWaitingRows(pageData, startIdx);
+      } else if (activeTab === 'unmatchedIt') {
+        renderUnmatchedItRows(pageData, startIdx);
       }
     }
 
     function changePage(delta) {
       currentPage += delta;
       renderCurrentTablePage();
+      const tableSec = document.querySelector('.table-section');
+      if (tableSec) {
+        tableSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function renderNeedAddRows(rows, startIdx) {
@@ -1772,24 +1970,73 @@
       });
     }
 
+    function renderUnmatchedItRows(rows, startIdx) {
+      const tbody = document.querySelector('#tblUnmatchedIt tbody');
+      tbody.innerHTML = '';
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:2.5rem; color:#64748b;">Semua dokumen IT Inventory ditemukan di CEISA.</td></tr>`;
+        return;
+      }
+      rows.forEach((d, i) => {
+        const globalIdx = startIdx + i;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${globalIdx + 1}</td>
+          <td>
+            <span class="doc-type-badge">${escapeHtml(d.doc_type)}</span>
+            <div class="mono" style="font-weight:600;">No. ${escapeHtml(d.nomor_daftar || '-')}</div>
+            <div class="cell-subtext">${escapeHtml(d.tanggal_daftar || '-')}</div>
+          </td>
+          <td>
+            <div>${escapeHtml(d.entitas || '-')}</div>
+          </td>
+          <td>
+            <div class="mono">${escapeHtml(d.bpb_no || '-')}</div>
+            <div class="cell-subtext">${escapeHtml(d.direction)}</div>
+          </td>
+          <td>
+            <div><strong>${formatNumber(d.total_qty)}</strong> (${d.total_items} item)</div>
+            <div class="cell-subtext">${escapeHtml(d.valuta || 'IDR')} ${formatCurrency(d.total_nilai)}</div>
+          </td>
+          <td>
+            <span class="status-pill status-unmatched" style="margin-bottom:0.25rem;">Tidak Ada di CEISA</span>
+            <div class="cell-subtext" style="margin-top:0;">${escapeHtml(d.rekomendasi || '-')}</div>
+          </td>
+          <td style="text-align: right;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="showItemDetail(${globalIdx})">
+              Lihat Item
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function showItemDetail(globalIdx) {
       const doc = filteredList[globalIdx];
       if (!doc || !doc.items) return;
 
-      document.getElementById('modalTitle').innerText = `${doc.doc_type} No. Daftar ${doc.nomor_daftar}`;
-      document.getElementById('modalSub').innerText = `Nomor Aju: ${doc.nomor_aju} • Pemasok/Penerima: ${doc.entitas || '-'}`;
+      document.getElementById('modalTitle').innerText = `${doc.doc_type} No. Daftar ${doc.nomor_daftar || '-'}`;
+      const subPrefix = doc.nomor_aju ? `Nomor Aju: ${doc.nomor_aju}` : `No. Bukti/BPB: ${doc.bpb_no || '-'}`;
+      document.getElementById('modalSub').innerText = `${subPrefix} • Pemasok/Penerima: ${doc.entitas || '-'}`;
 
       const tbody = document.querySelector('#tblModal tbody');
       tbody.innerHTML = '';
 
       doc.items.forEach(itm => {
+        const seriOrRow = itm.seri_barang || (itm.row ? `Baris ${itm.row}` : '-');
+        const kode = itm.kode_barang || itm.item_code || '-';
+        const nama = itm.nama_barang || itm.item_name || '-';
+        const satuan = itm.satuan || itm.unit || '-';
+        const valuta = itm.valuta || doc.valuta || 'IDR';
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${escapeHtml(itm.seri_barang || '-')}</td>
-          <td class="mono"><strong>${escapeHtml(itm.kode_barang)}</strong></td>
-          <td>${escapeHtml(itm.nama_barang || '-')}</td>
-          <td>${escapeHtml(itm.satuan)}</td>
+          <td>${escapeHtml(seriOrRow)}</td>
+          <td class="mono"><strong>${escapeHtml(kode)}</strong></td>
+          <td>${escapeHtml(nama)}</td>
+          <td>${escapeHtml(satuan)}</td>
           <td><strong>${formatNumber(itm.qty)}</strong></td>
+          <td>${escapeHtml(valuta)} ${formatCurrency(itm.nilai)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1834,6 +2081,14 @@
     }
 
     window.addEventListener('scroll', updateBackToTopVisibility, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('itemModal');
+        if (modal && modal.style.display === 'flex') {
+          closeModal();
+        }
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       setupDrag('dzCeisa', 'ceisa');

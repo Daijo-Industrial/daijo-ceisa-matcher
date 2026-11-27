@@ -182,15 +182,6 @@ def export_excel():
     job_id = request.args.get("job_id") or session.get("latest_job_id")
 
     if not job_id or not UUID_PATTERN.match(job_id):
-        # Fallback cek jika ada file lokal Hasil_Rekonsiliasi.xlsx
-        fallback_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Hasil_Rekonsiliasi.xlsx")
-        if os.path.exists(fallback_path):
-            return send_file(
-                fallback_path,
-                as_attachment=True,
-                download_name="Hasil_Rekonsiliasi_CEISA_vs_IT_Inventory.xlsx",
-                mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            )
         return jsonify({"error": "Belum ada hasil rekonsiliasi yang tersedia untuk diunduh."}), 400
 
     export_path = os.path.join(JOBS_DIR, job_id, "Hasil_Rekonsiliasi.xlsx")

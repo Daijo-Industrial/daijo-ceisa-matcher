@@ -874,6 +874,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
         items_under_doc = it_docs[key]
         total_it_qty = sum(x["qty"] for x in items_under_doc)
         total_it_nilai = sum(x["nilai"] for x in items_under_doc)
+        doc_valuta = items_under_doc[0].get("valuta", "IDR") if items_under_doc else "IDR"
 
         if dtype not in provided_ceisa_types:
             # Belum ada file CEISA-nya (misal BC 2.3, atau BC 2.7 Masuk jika tidak ada file CEISA Masuk)
@@ -888,6 +889,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                 "total_items": len(items_under_doc),
                 "total_qty": total_it_qty,
                 "total_nilai": total_it_nilai,
+                "valuta": doc_valuta,
                 "flag": f"Belum ada file {dtype} CEISA pembanding",
                 "rekomendasi": f"Sertakan file {dtype} CEISA jika ingin direkonsiliasi.",
                 "items": items_under_doc
@@ -905,6 +907,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                 "total_items": len(items_under_doc),
                 "total_qty": total_it_qty,
                 "total_nilai": total_it_nilai,
+                "valuta": doc_valuta,
                 "rekomendasi": "Periksa kemungkinan typo nomor pabean atau dokumen belum disetujui / beda periode penarikan data CEISA.",
                 "items": items_under_doc
             })
