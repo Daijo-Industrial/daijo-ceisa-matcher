@@ -834,7 +834,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             "nilai_it": i_info["nilai"],
                             "delta_nilai": delta_nilai,
                             "diff_fields": diff_fields,
-                            "rekomendasi": " & ".join(reasons) + ". Sesuaikan data IT Inventory dengan dokumen persetujuan CEISA.",
+                            "rekomendasi": " & ".join(reasons),
                         })
                     else:
                         # 100% Cocok

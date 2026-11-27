@@ -1588,16 +1588,12 @@
       const itParts = [];
 
       if (fields.includes('qty')) {
-        const deltaClass = itm.delta_qty > 0 ? 'delta-plus' : (itm.delta_qty < 0 ? 'delta-minus' : '');
-        const prefix = itm.delta_qty > 0 ? '+' : '';
         ceisaParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_ceisa)}</strong></div>`);
-        itParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_it)}</strong> <span class="${deltaClass}">(${prefix}${formatNumber(itm.delta_qty)})</span></div>`);
+        itParts.push(`<div class="side-row"><span class="side-label">Qty:</span> <strong>${formatNumber(itm.qty_it)}</strong></div>`);
       }
       if (fields.includes('nilai')) {
-        const deltaClass = itm.delta_nilai > 0 ? 'delta-plus' : (itm.delta_nilai < 0 ? 'delta-minus' : '');
-        const prefix = itm.delta_nilai > 0 ? '+' : '';
         ceisaParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_ceisa)}</strong></div>`);
-        itParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_it)}</strong> <span class="${deltaClass}">(${prefix}${formatCurrency(itm.delta_nilai)})</span></div>`);
+        itParts.push(`<div class="side-row"><span class="side-label">Nilai:</span> <strong>${valuta} ${formatCurrency(itm.nilai_it)}</strong></div>`);
       }
       if (fields.includes('satuan')) {
         ceisaParts.push(`<div class="side-row"><span class="side-label">Satuan:</span> <strong>${escapeHtml(itm.satuan_ceisa || '-')}</strong></div>`);
