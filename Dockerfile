@@ -18,7 +18,9 @@ COPY app.py auth.py reconcile_engine.py gunicorn.conf.py ./
 COPY templates/ ./templates/
 COPY static/ ./static/
 
-RUN chown -R appuser:appuser /app
+RUN mkdir -p /var/lib/daijo-reconcile/jobs && \
+    chown -R appuser:appuser /app /var/lib/daijo-reconcile && \
+    chmod 700 /var/lib/daijo-reconcile /var/lib/daijo-reconcile/jobs
 
 USER appuser
 
