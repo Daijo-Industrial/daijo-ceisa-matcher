@@ -647,96 +647,11 @@
     return { ceisaTd, itTd };
   }
 
-  function buildRecommendationCell(itm) {
-    const td = el('td');
-
-    if (itm.kategori === 'ITEM_PERLU_DITAMBAH') {
-      td.appendChild(el('div', { className: 'rec-row' },
-        el('span', { className: 'rec-delta rec-delta-plus' }, '+ Tambah'),
-        el('span', { className: 'rec-action' },
-          'Input ',
-          el('span', { className: 'mono rec-code-strong' }, itm.kode_barang || '-'),
-          ' ke dok ',
-          el('span', { className: 'mono' }, itm.nomor_daftar || '-')
-        )
-      ));
-      return td;
-    }
-
-    if (itm.kategori === 'ITEM_TIDAK_ADA_DI_CEISA') {
-      td.appendChild(el('div', { className: 'rec-row' },
-        el('span', { className: 'rec-delta rec-delta-minus' }, 'Periksa'),
-        el('span', { className: 'rec-action' },
-          el('span', { className: 'mono rec-code-strong' }, itm.kode_barang || '-'),
-          ' tidak ada di CEISA'
-        )
-      ));
-      return td;
-    }
-
-    if (itm.kategori !== 'SELISIH_QTY_NILAI') {
-      td.appendChild(el('div', { className: 'cell-sub' }, itm.rekomendasi || '-'));
-      return td;
-    }
-
-    const fields = getDiffFields(itm);
-    const valuta = itm.valuta || 'IDR';
-    const valutaIt = itm.valuta_it || valuta;
-    let rendered = 0;
-
-    if (fields.includes('qty')) {
-      const delta = Number(itm.delta_qty || 0);
-      const absVal = Math.abs(delta);
-      const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
-      const sign = delta < 0 ? '-' : '+';
-      const action = delta < 0 ? `Tambah ${formatNumber(absVal)} di IT` : `Kurangi ${formatNumber(absVal)} di IT`;
-      td.appendChild(el('div', { className: 'rec-row' },
-        el('span', { className: 'rec-label' }, 'Qty:'),
-        el('span', { className: `rec-delta ${deltaClass}` }, `${sign}${formatNumber(absVal)}`),
-        el('span', { className: 'rec-action' }, `(${action})`)
-      ));
-      rendered++;
-    }
-
-    if (fields.includes('nilai')) {
-      if (valutaIt !== valuta) {
-        td.appendChild(el('div', { className: 'rec-row' },
-          el('span', { className: 'rec-label' }, 'Valuta:'),
-          el('span', { className: 'mono rec-satuan-strong' }, `${valutaIt} \u2192 ${valuta}`)
-        ));
-      }
-      const delta = Number(itm.delta_nilai || 0);
-      const absVal = Math.abs(delta);
-      const deltaClass = delta < 0 ? 'rec-delta-minus' : 'rec-delta-plus';
-      const sign = delta < 0 ? '-' : '+';
-      const action = delta < 0 ? 'Tambah di IT' : 'Kurangi di IT';
-      td.appendChild(el('div', { className: 'rec-row' },
-        el('span', { className: 'rec-label' }, 'Nilai:'),
-        el('span', { className: `rec-delta ${deltaClass}` }, `${sign}${valuta} ${formatCurrency(absVal)}`),
-        el('span', { className: 'rec-action' }, `(${action})`)
-      ));
-      rendered++;
-    }
-
-    if (fields.includes('satuan')) {
-      td.appendChild(el('div', { className: 'rec-row' },
-        el('span', { className: 'rec-label' }, 'Satuan:'),
-        el('span', { className: 'mono rec-satuan-strong' }, `${itm.satuan_it || '-'} \u2192 ${itm.satuan_ceisa || '-'}`)
-      ));
-      rendered++;
-    }
-
-    if (rendered === 0) {
-      td.appendChild(el('div', { className: 'cell-sub' }, itm.rekomendasi || '-'));
-    }
-    return td;
-  }
-
   function renderDiscrepancyRows(rows, startIdx) {
     const tbody = document.querySelector('#tblDiscrepancy tbody');
     tbody.replaceChildren();
     if (rows.length === 0) {
-      renderEmptyRow(tbody, 7, 'Tidak ada selisih item.');
+      renderEmptyRow(tbody, 6, 'Tidak ada selisih item.');
       return;
     }
     rows.forEach((itm, i) => {
@@ -758,8 +673,7 @@
           )
         ),
         ceisaTd,
-        itTd,
-        buildRecommendationCell(itm)
+        itTd
       );
       tbody.appendChild(tr);
     });
