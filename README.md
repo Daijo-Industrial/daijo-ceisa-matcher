@@ -2,6 +2,8 @@
 
 Aplikasi rekonsiliasi dokumen pabean CEISA 4.0 Bea Cukai dengan pembukuan IT Inventory (Laporan Pemasukan & Pengeluaran).
 
+Untuk panduan lengkap penggunaan dan cara membaca hasil rekonsiliasi, lihat [GUIDE.md](GUIDE.md).
+
 ---
 
 ## Dokumen yang Didukung

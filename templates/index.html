@@ -346,6 +346,27 @@
             <li>Pencocokan berdasarkan No. Daftar, Kode Barang, Satuan, Quantity (toleransi <span class="guide-code">0.0001</span>), dan Nilai (toleransi <span class="guide-code">100</span> IDR / <span class="guide-code">1.0</span> valuta asing).</li>
           </ul>
         </div>
+        <div class="guide-section">
+          <h4>Memahami Hasil Rekonsiliasi</h4>
+          <ul class="guide-list">
+            <li class="guide-row">
+              <span class="guide-label">Tidak ada di IT Inventory</span>
+              <span>Dokumen sudah ada di CEISA, belum diinput ke IT Inventory.</span>
+            </li>
+            <li class="guide-row">
+              <span class="guide-label">Selisih Item</span>
+              <span>Dokumen cocok, tetapi item berbeda (<span class="guide-code">Qty</span>, <span class="guide-code">Nilai</span>, <span class="guide-code">Satuan</span>, atau item belum ada di salah satu sisi).</span>
+            </li>
+            <li class="guide-row">
+              <span class="guide-label">Menunggu file CEISA</span>
+              <span>Dokumen ada di IT Inventory, tetapi file CEISA untuk jenis <span class="guide-code">BC</span> tersebut belum di-upload.</span>
+            </li>
+            <li class="guide-row">
+              <span class="guide-label">Tidak Ada di CEISA</span>
+              <span>Dokumen IT Inventory tidak ditemukan di file CEISA yang di-upload, atau arah dokumen (<span class="guide-code">Masuk</span>/<span class="guide-code">Keluar</span>) tidak sesuai.</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </aside>
   </div>
