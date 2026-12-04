@@ -23,7 +23,13 @@ import zipfile
 _INVALID_XML_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _XML_DANGEROUS_DECL_RE = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
 _NUMERIC_TRAILING_ZERO_RE = re.compile(r"^(\d+)\.0+$")
+_MULTI_SPACE_RE = re.compile(r"\s+")
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _normalize_desc(text):
+    """Normalize item description for comparison (collapse whitespace, uppercase)."""
+    return _MULTI_SPACE_RE.sub(" ", str(text or "")).strip().upper()
 
 MAX_XLSX_MEMBER_BYTES = 50 * 1024 * 1024   # 50 MB per uncompressed XML entry
 MAX_XLSX_TOTAL_BYTES = 200 * 1024 * 1024   # 200 MB total uncompressed XML budget
@@ -1166,8 +1172,11 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                     tol_nilai = VALUE_TOLERANCE_IDR if (c_valuta == "IDR" and i_valuta == "IDR") else VALUE_TOLERANCE_FOREIGN
                     is_nilai_diff = (abs(delta_nilai) > tol_nilai or is_valuta_diff) and (c_info["nilai"] > 0 or i_info["nilai"] > 0)
                     is_unit_diff = bool(c_rep["satuan"] != i_rep["unit"] and c_rep["satuan"] and i_rep["unit"])
+                    c_desc = c_rep["nama_barang"]
+                    i_desc = i_rep["item_name"]
+                    is_desc_diff = bool(c_desc and i_desc and _normalize_desc(c_desc) != _normalize_desc(i_desc))
 
-                    if is_qty_diff or is_nilai_diff or is_unit_diff:
+                    if is_qty_diff or is_nilai_diff or is_unit_diff or is_desc_diff:
                         item_valuta = c_valuta or i_valuta or "IDR"
                         split_entries = []
                         if is_qty_diff:
@@ -1187,6 +1196,8 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                             split_entries.append(("nilai", "Selisih Nilai", "; ".join(nilai_reasons)))
                         if is_unit_diff:
                             split_entries.append(("satuan", "Beda Satuan", f"Ubah Satuan IT: {i_rep['unit']} -> {c_rep['satuan']}"))
+                        if is_desc_diff:
+                            split_entries.append(("uraian", "Beda Uraian", f"Sesuaikan Uraian IT: {i_desc} -> {c_desc}"))
 
                         for field_name, badge, rec_text in split_entries:
                             perlu_diperbaiki_items.append({
@@ -1198,7 +1209,9 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                                 "tanggal_daftar": c_hdr["tanggal_daftar"],
                                 "entitas": doc_entitas,
                                 "kode_barang": c_rep["kode_barang"],
-                                "nama_barang": c_rep["nama_barang"] or i_rep["item_name"],
+                                "nama_barang": c_desc or i_desc,
+                                "nama_barang_ceisa": c_desc,
+                                "nama_barang_it": i_desc,
                                 "valuta": item_valuta,
                                 "valuta_it": i_valuta,
                                 "satuan_ceisa": c_rep["satuan"],

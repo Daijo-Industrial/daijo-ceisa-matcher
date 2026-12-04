@@ -431,7 +431,15 @@
     const tol = (cVal === 'IDR' && iVal === 'IDR') ? 100 : 1;
     if (Math.abs(Number(itm.delta_nilai || 0)) > tol || cVal !== iVal) fields.push('nilai');
     if (itm.satuan_ceisa && itm.satuan_it && itm.satuan_ceisa !== itm.satuan_it) fields.push('satuan');
-    return fields.length > 0 ? fields : ['qty', 'nilai', 'satuan'];
+    if (
+      itm.nama_barang_ceisa &&
+      itm.nama_barang_it &&
+      itm.nama_barang_ceisa.trim().replace(/\s+/g, ' ').toUpperCase() !==
+      itm.nama_barang_it.trim().replace(/\s+/g, ' ').toUpperCase()
+    ) {
+      fields.push('uraian');
+    }
+    return fields.length > 0 ? fields : ['qty', 'nilai', 'satuan', 'uraian'];
   }
 
   function getSearchableText(item) {
@@ -643,6 +651,10 @@
     if (fields.includes('satuan')) {
       ceisaTd.appendChild(buildSideRow('Satuan', itm.satuan_ceisa || '-'));
       itTd.appendChild(buildSideRow('Satuan', itm.satuan_it || '-'));
+    }
+    if (fields.includes('uraian')) {
+      ceisaTd.appendChild(buildSideRow('Uraian', itm.nama_barang_ceisa || '-'));
+      itTd.appendChild(buildSideRow('Uraian', itm.nama_barang_it || '-'));
     }
     return { ceisaTd, itTd };
   }

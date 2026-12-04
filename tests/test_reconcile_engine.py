@@ -412,6 +412,89 @@ class ReconcileEngineTests(unittest.TestCase):
             ],
         )
 
+    def test_description_comparison_normalizes_whitespace_and_case(self):
+        from unittest.mock import patch
+
+        ceisa_headers = {
+            ("BC 4.0", "123456"): {
+                "nomor_aju": "AJU123",
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "123456",
+                "tanggal_daftar": "2026-10-12",
+                "valuta": "IDR",
+                "entitas": "PT TEST",
+                "total_nilai_header": 200000.0,
+            }
+        }
+        ceisa_items = [
+            {
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "123456",
+                "kode_barang": "SAME01",
+                "nama_barang": "  BOLT   M4X10  ",
+                "satuan": "PCS",
+                "qty": 10.0,
+                "nilai": 100000.0,
+            },
+            {
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "123456",
+                "kode_barang": "DIFF01",
+                "nama_barang": "BOLT M4X10",
+                "satuan": "PCS",
+                "qty": 10.0,
+                "nilai": 100000.0,
+            },
+        ]
+        it_items = [
+            {
+                "doc_type": "BC 4.0",
+                "doc_no": "123456",
+                "doc_date": "2026-10-12",
+                "direction": "MASUK",
+                "entity": "PT TEST",
+                "bpb_no": "BPB-1",
+                "item_code": "SAME01",
+                "item_name": "bolt m4x10",
+                "unit": "PCS",
+                "qty": 10.0,
+                "valuta": "IDR",
+                "nilai": 100000.0,
+            },
+            {
+                "doc_type": "BC 4.0",
+                "doc_no": "123456",
+                "doc_date": "2026-10-12",
+                "direction": "MASUK",
+                "entity": "PT TEST",
+                "bpb_no": "BPB-1",
+                "item_code": "DIFF01",
+                "item_name": "NUT M4",
+                "unit": "PCS",
+                "qty": 10.0,
+                "valuta": "IDR",
+                "nilai": 100000.0,
+            },
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            c_path = os.path.join(td, "ceisa.xlsx")
+            i_path = os.path.join(td, "it.xls")
+            with open(c_path, "wb") as f:
+                f.write(b"ceisa")
+            with open(i_path, "wb") as f:
+                f.write(b"it")
+            with patch.object(re_eng, "parse_ceisa_file", return_value=(ceisa_headers, ceisa_items)), \
+                 patch.object(re_eng, "parse_xls_it_inventory", return_value=it_items):
+                res = re_eng.run_reconciliation([c_path], [i_path], direction="masuk")
+
+        diffs = res["perlu_diperbaiki_items"]
+        self.assertEqual(len(diffs), 1)
+        self.assertEqual(diffs[0]["kode_barang"], "DIFF01")
+        self.assertEqual(diffs[0]["status_badge"], "Beda Uraian")
+        self.assertEqual(diffs[0]["diff_fields"], ["uraian"])
+        self.assertEqual(diffs[0]["nama_barang_ceisa"], "BOLT M4X10")
+        self.assertEqual(diffs[0]["nama_barang_it"], "NUT M4")
+
 
 if __name__ == "__main__":
     unittest.main()
