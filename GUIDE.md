@@ -45,7 +45,7 @@ Di bagian atas halaman hasil terdapat:
 
 ---
 
-### B. Penjelasan 4 Tab Hasil
+### B. Penjelasan 5 Tab Hasil
 
 #### 1. `Tidak ada di IT Inventory`
 Menampilkan dokumen yang **sudah terdaftar di CEISA**, tetapi **belum ditemukan sama sekali di IT Inventory** (dicocokkan berdasarkan jenis dokumen dan `No. Daftar`).
@@ -80,6 +80,11 @@ Menampilkan dokumen yang **ada di IT Inventory**, namun tidak dapat dicocokkan d
   - Dokumen dengan jenis `BC` yang salah arah masuk ke dalam laporan IT Inventory (contoh: dokumen `BC 4.0` muncul di laporan **Keluar**). Periksa kembali data sumber IT Inventory.
 - **Tips**: Klik baris dokumen untuk melihat daftar item di dalamnya.
 
+#### 5. `Beda Tanggal`
+Menampilkan dokumen yang nomor daftarnya **sudah cocok** antara CEISA dan IT Inventory, tetapi **Tanggal Daftar CEISA** berbeda dengan **Tanggal Dokumen Pabean** di IT Inventory (hanya diperiksa jika kedua tanggal terisi).
+- **Tindakan**: Periksa dan sesuaikan tanggal dokumen pabean di IT Inventory agar sama dengan Tanggal Daftar pada CEISA.
+- **Tips**: Klik baris dokumen untuk membuka panel **Detail Dokumen**.
+
 ---
 
 ## 4. Alat Bantu pada Tabel Hasil
@@ -95,9 +100,10 @@ Menampilkan dokumen yang **ada di IT Inventory**, namun tidak dapat dicocokkan d
 
 ## 5. Ekspor Laporan Excel
 
-Klik tombol **Ekspor Excel** di kanan atas halaman hasil untuk mengunduh file `.xlsx` yang berisi 5 sheet:
+Klik tombol **Ekspor Excel** di kanan atas halaman hasil untuk mengunduh file `.xlsx` yang berisi 6 sheet:
 1. `Ringkasan` — statistik ringkas batch rekonsiliasi.
 2. `Perlu_Ditambah` — daftar dokumen dari tab **Tidak ada di IT Inventory**.
 3. `Selisih_Item_Qty_Nilai` — daftar ketidaksesuaian item dari tab **Selisih Item** beserta kolom rekomendasi.
 4. `Menunggu_File_CEISA` — daftar dokumen dari tab **Menunggu file CEISA**.
 5. `Dokumen_IT_Tidak_Ada_CEISA` — daftar dokumen dari tab **Tidak Ada di CEISA**.
+6. `Beda_Tanggal` — daftar dokumen dari tab **Beda Tanggal**.

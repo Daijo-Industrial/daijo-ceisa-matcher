@@ -127,6 +127,10 @@
           <span>Tidak Ada di CEISA</span>
           <span class="tab-count num" id="valUnmatchedIt">0</span>
         </button>
+        <button type="button" class="tab-btn" role="tab" id="tabDateDiff" data-tab="dateDiff">
+          <span>Beda Tanggal</span>
+          <span class="tab-count num" id="valDateDiff">0</span>
+        </button>
       </div>
 
       <div class="toolbar">
@@ -254,6 +258,31 @@
           <tbody></tbody>
         </table>
 
+        <!-- Table 5: Beda Tanggal -->
+        <table id="tblDateDiff" class="is-hidden">
+          <colgroup>
+            <col class="col-no">
+            <col class="col-w-15">
+            <col>
+            <col class="col-w-15">
+            <col class="col-w-15">
+            <col class="col-w-15">
+            <col class="col-chev">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Dokumen</th>
+              <th>Pemasok / Penerima &amp; No. Aju</th>
+              <th>Tanggal CEISA</th>
+              <th>Tanggal IT Inventory</th>
+              <th>No. Bukti / BPB</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
         <div class="pagination-bar">
           <div class="pagination-left">
             <span class="num" id="pageInfo">0 data</span>
@@ -367,6 +396,10 @@
             <li class="guide-row">
               <span class="guide-label">Tidak Ada di CEISA</span>
               <span>Dokumen IT Inventory tidak ditemukan di file CEISA yang di-upload, atau arah dokumen (<span class="guide-code">Masuk</span>/<span class="guide-code">Keluar</span>) tidak sesuai.</span>
+            </li>
+            <li class="guide-row">
+              <span class="guide-label">Beda Tanggal</span>
+              <span>Dokumen cocok, tetapi Tanggal Daftar CEISA berbeda dengan Tanggal Dokumen Pabean di IT Inventory.</span>
             </li>
           </ul>
         </div>

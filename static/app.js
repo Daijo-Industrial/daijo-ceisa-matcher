@@ -25,6 +25,7 @@
     discrepancy: { tabId: 'tabDiscrepancy', tableId: 'tblDiscrepancy', sourceKey: 'perlu_diperbaiki_items' },
     waiting: { tabId: 'tabWaiting', tableId: 'tblWaiting', sourceKey: 'menunggu_ceisa_docs' },
     unmatchedIt: { tabId: 'tabUnmatchedIt', tableId: 'tblUnmatchedIt', sourceKey: 'unmatched_it_docs' },
+    dateDiff: { tabId: 'tabDateDiff', tableId: 'tblDateDiff', sourceKey: 'beda_tanggal_docs' },
   };
 
   /* Safe DOM Helper (zero innerHTML usage) */
@@ -353,6 +354,7 @@
     document.getElementById('valDiscrepancy').textContent = formatNumber(s.perlu_diperbaiki_items_count);
     document.getElementById('valWaiting').textContent = formatNumber(s.menunggu_ceisa_docs_count);
     document.getElementById('valUnmatchedIt').textContent = formatNumber(s.unmatched_it_docs_count);
+    document.getElementById('valDateDiff').textContent = formatNumber(s.beda_tanggal_docs_count || 0);
 
     setTab('needAdd');
   }
@@ -530,6 +532,8 @@
       renderWaitingRows(pageData, startIdx);
     } else if (activeTab === 'unmatchedIt') {
       renderUnmatchedItRows(pageData, startIdx);
+    } else if (activeTab === 'dateDiff') {
+      renderDateDiffRows(pageData, startIdx);
     }
   }
 
@@ -759,6 +763,35 @@
           ),
           el('div', { className: 'cell-sub' }, d.rekomendasi || '-')
         ),
+        el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
+      );
+      bindClickableRow(tr, globalIdx);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderDateDiffRows(rows, startIdx) {
+    const tbody = document.querySelector('#tblDateDiff tbody');
+    tbody.replaceChildren();
+    if (rows.length === 0) {
+      renderEmptyRow(tbody, 7, 'Tidak ada dokumen dengan perbedaan tanggal.');
+      return;
+    }
+    rows.forEach((d, i) => {
+      const globalIdx = startIdx + i;
+      const tr = el('tr', {},
+        el('td', { className: 'num' }, globalIdx + 1),
+        el('td', {},
+          el('span', { className: 'bc-tag' }, d.doc_type || '-'),
+          el('div', { className: 'mono cell-main' }, d.nomor_daftar || '-')
+        ),
+        el('td', {},
+          el('div', { className: 'cell-main' }, d.entitas || '-'),
+          el('div', { className: 'cell-sub mono' }, d.nomor_aju || '-')
+        ),
+        el('td', { className: 'num' }, d.tanggal_ceisa || '-'),
+        el('td', { className: 'num' }, d.tanggal_it || '-'),
+        el('td', { className: 'mono' }, d.bpb_no || '-'),
         el('td', { className: 'row-chevron', attrs: { 'aria-hidden': 'true' } }, '\u203a')
       );
       bindClickableRow(tr, globalIdx);

@@ -1054,7 +1054,8 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
     # Kategori Hasil Rekonsiliasi
     # ---------------------------------------------------------
     perlu_ditambah_docs = []      # Ada di CEISA tapi belum ada di IT Inventory
-    perlu_diperbaiki_items = []   # Ada di kedua sisi tapi beda Qty, Nilai, Valuta, atau Satuan
+    perlu_diperbaiki_items = []   # Ada di kedua sisi tapi beda Qty, Nilai, Valuta, Satuan, atau Uraian
+    beda_tanggal_docs = []        # Dokumen cocok, tetapi Tanggal Daftar CEISA != Tanggal Dokumen Pabean IT
     menunggu_ceisa_docs = []      # Ada di IT Inventory tapi jenisnya belum ada file CEISA (misal BC 2.3)
     unmatched_it_docs = []        # Dokumen IT Inventory tdk ditemukan di CEISA atau beda arah
     matched_items = []            # Cocok 100%
@@ -1096,7 +1097,28 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
         else:
             matched_doc_keys.add(key)
             i_items = it_docs[key]
-            doc_entitas = c_hdr.get("entitas") or it_headers.get(key, {}).get("entity") or "-"
+            i_hdr_info = it_headers.get(key, {})
+            doc_entitas = c_hdr.get("entitas") or i_hdr_info.get("entity") or "-"
+
+            c_date = (c_hdr.get("tanggal_daftar") or "").strip()
+            i_date = (i_hdr_info.get("doc_date") or "").strip()
+            if c_date and i_date and c_date != i_date:
+                beda_tanggal_docs.append({
+                    "doc_type": dtype,
+                    "nomor_aju": c_hdr["nomor_aju"],
+                    "nomor_daftar": c_hdr["nomor_daftar"],
+                    "tanggal_daftar": c_date,
+                    "tanggal_ceisa": c_date,
+                    "tanggal_it": i_date,
+                    "entitas": doc_entitas,
+                    "bpb_no": i_hdr_info.get("bpb_no", ""),
+                    "total_items": len(c_items),
+                    "total_qty": total_c_qty,
+                    "total_nilai": total_c_nilai,
+                    "valuta": c_hdr.get("valuta", "IDR"),
+                    "rekomendasi": f"Sesuaikan tanggal dokumen pabean di IT Inventory ({i_date}) agar sama dengan Tanggal Daftar CEISA ({c_date}).",
+                    "items": c_items,
+                })
 
             it_code_map = collections.defaultdict(lambda: {"qty": 0.0, "nilai": 0.0, "items": []})
             for itm in i_items:
@@ -1303,6 +1325,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
             "accuracy_rate": accuracy_rate,
             "perlu_ditambah_docs_count": len(perlu_ditambah_docs),
             "perlu_diperbaiki_items_count": len(perlu_diperbaiki_items),
+            "beda_tanggal_docs_count": len(beda_tanggal_docs),
             "menunggu_ceisa_docs_count": len(menunggu_ceisa_docs),
             "unmatched_it_docs_count": len(unmatched_it_docs),
             "matched_items_count": len(matched_items),
@@ -1313,6 +1336,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
         },
         "perlu_ditambah_docs": perlu_ditambah_docs,
         "perlu_diperbaiki_items": perlu_diperbaiki_items,
+        "beda_tanggal_docs": beda_tanggal_docs,
         "menunggu_ceisa_docs": menunggu_ceisa_docs,
         "unmatched_it_docs": unmatched_it_docs,
         "matched_items": matched_items[:200],
@@ -1345,7 +1369,8 @@ def export_reconciliation_xlsx(results, output_path):
         ["Total Dokumen CEISA (Ground Truth)", s["total_ceisa_docs"], supported_desc],
         ["Dokumen IT Inventory Yang Cocok", s["matched_docs_count"], "Dokumen yang terdata di kedua sistem"],
         ["Dokumen CEISA Belum Diinput (Perlu Ditambah)", s["perlu_ditambah_docs_count"], "Ada di CEISA tapi belum dicatat di IT Inventory"],
-        ["Item Barang Selisih (Perlu Diperbaiki)", s["perlu_diperbaiki_items_count"], "Perbedaan Qty, Nilai, atau Satuan"],
+        ["Item Barang Selisih (Perlu Diperbaiki)", s["perlu_diperbaiki_items_count"], "Perbedaan Qty, Nilai, Satuan, atau Uraian"],
+        ["Dokumen Beda Tanggal", s.get("beda_tanggal_docs_count", 0), "Tanggal Daftar CEISA berbeda dengan Tanggal Dokumen Pabean IT Inventory"],
         ["Dokumen Menunggu File CEISA", s["menunggu_ceisa_docs_count"], "Dokumen IT Inventory yang belum di-upload file CEISA-nya (e.g. BC 2.3)"],
         ["Dokumen IT Inventory Tidak Ditemukan di CEISA", s["unmatched_it_docs_count"], "Nomor dokumen tercatat di IT namun tidak ada di CEISA / beda arah"],
         ["Item Barang Cocok 100%", s["matched_items_count"], "Grup kode barang per dokumen dengan Qty & Nilai sesuai"],
@@ -1434,6 +1459,23 @@ def export_reconciliation_xlsx(results, output_path):
             d["rekomendasi"],
         ])
     sheets["Dokumen_IT_Tidak_Ada_CEISA"] = un_rows
+
+    dt_rows = [
+        ["NO", "JENIS DOKUMEN", "NOMOR DAFTAR", "NOMOR AJU", "PEMASOK / PENERIMA", "TANGGAL CEISA", "TANGGAL IT INVENTORY", "NO BUKTI / BPB", "REKOMENDASI"]
+    ]
+    for idx, d in enumerate(results.get("beda_tanggal_docs", []), 1):
+        dt_rows.append([
+            idx,
+            d["doc_type"],
+            d["nomor_daftar"],
+            d["nomor_aju"],
+            d["entitas"],
+            d["tanggal_ceisa"],
+            d["tanggal_it"],
+            d["bpb_no"],
+            d["rekomendasi"],
+        ])
+    sheets["Beda_Tanggal"] = dt_rows
 
     with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as z:
         ct = [

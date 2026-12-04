@@ -495,6 +495,102 @@ class ReconcileEngineTests(unittest.TestCase):
         self.assertEqual(diffs[0]["nama_barang_ceisa"], "BOLT M4X10")
         self.assertEqual(diffs[0]["nama_barang_it"], "NUT M4")
 
+    def test_date_mismatch_emits_beda_tanggal_docs_only_when_both_non_empty(self):
+        from unittest.mock import patch
+
+        ceisa_headers = {
+            ("BC 4.0", "111111"): {
+                "nomor_aju": "AJU111",
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "111111",
+                "tanggal_daftar": "2026-10-12",
+                "valuta": "IDR",
+                "entitas": "PT TEST",
+                "total_nilai_header": 100000.0,
+            },
+            ("BC 4.0", "222222"): {
+                "nomor_aju": "AJU222",
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "222222",
+                "tanggal_daftar": "2026-10-12",
+                "valuta": "IDR",
+                "entitas": "PT TEST",
+                "total_nilai_header": 100000.0,
+            },
+        }
+        ceisa_items = [
+            {
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "111111",
+                "kode_barang": "ITEM01",
+                "nama_barang": "Test Item",
+                "satuan": "PCS",
+                "qty": 10.0,
+                "nilai": 100000.0,
+            },
+            {
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "222222",
+                "kode_barang": "ITEM02",
+                "nama_barang": "Test Item 2",
+                "satuan": "PCS",
+                "qty": 10.0,
+                "nilai": 100000.0,
+            },
+        ]
+        it_items = [
+            {
+                "doc_type": "BC 4.0",
+                "doc_no": "111111",
+                "doc_date": "2026-10-13",
+                "direction": "MASUK",
+                "entity": "PT TEST",
+                "bpb_no": "BPB-1",
+                "item_code": "ITEM01",
+                "item_name": "Test Item",
+                "unit": "PCS",
+                "qty": 10.0,
+                "valuta": "IDR",
+                "nilai": 100000.0,
+            },
+            {
+                "doc_type": "BC 4.0",
+                "doc_no": "222222",
+                "doc_date": "",
+                "direction": "MASUK",
+                "entity": "PT TEST",
+                "bpb_no": "BPB-2",
+                "item_code": "ITEM02",
+                "item_name": "Test Item 2",
+                "unit": "PCS",
+                "qty": 10.0,
+                "valuta": "IDR",
+                "nilai": 100000.0,
+            },
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            c_path = os.path.join(td, "ceisa.xlsx")
+            i_path = os.path.join(td, "it.xls")
+            with open(c_path, "wb") as f:
+                f.write(b"ceisa")
+            with open(i_path, "wb") as f:
+                f.write(b"it")
+            with patch.object(re_eng, "parse_ceisa_file", return_value=(ceisa_headers, ceisa_items)), \
+                 patch.object(re_eng, "parse_xls_it_inventory", return_value=it_items):
+                res = re_eng.run_reconciliation([c_path], [i_path], direction="masuk")
+
+            self.assertEqual(res["summary"]["beda_tanggal_docs_count"], 1)
+            self.assertEqual(len(res["beda_tanggal_docs"]), 1)
+            self.assertEqual(res["beda_tanggal_docs"][0]["nomor_daftar"], "111111")
+            self.assertEqual(res["beda_tanggal_docs"][0]["tanggal_ceisa"], "2026-10-12")
+            self.assertEqual(res["beda_tanggal_docs"][0]["tanggal_it"], "2026-10-13")
+
+            out_xlsx = os.path.join(td, "out.xlsx")
+            re_eng.export_reconciliation_xlsx(res, out_xlsx)
+            with zipfile.ZipFile(out_xlsx) as z:
+                wb = z.read("xl/workbook.xml").decode("utf-8")
+                self.assertIn("Beda_Tanggal", wb)
+
 
 if __name__ == "__main__":
     unittest.main()
