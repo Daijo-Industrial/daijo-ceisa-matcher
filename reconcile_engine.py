@@ -1166,62 +1166,48 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
 
                     if is_qty_diff or is_nilai_diff or is_unit_diff:
                         item_valuta = c_valuta or i_valuta or "IDR"
-                        reasons = []
+                        split_entries = []
                         if is_qty_diff:
                             verb = "Tambah" if delta_qty < 0 else "Kurangi"
                             sign = "-" if delta_qty < 0 else "+"
                             mag = _format_number(abs(delta_qty))
-                            reasons.append(f"{verb} Qty {mag} di IT (Δ {sign}{mag})")
-                        if is_valuta_diff:
-                            reasons.append(f"Ubah Valuta IT: {i_valuta} -> {c_valuta}")
-                        if abs(delta_nilai) > tol_nilai and (c_info["nilai"] > 0 or i_info["nilai"] > 0):
-                            verb = "Tambah" if delta_nilai < 0 else "Kurangi"
-                            sign = "-" if delta_nilai < 0 else "+"
-                            mag = _format_number(abs(delta_nilai))
-                            reasons.append(f"{verb} Nilai {item_valuta} {mag} di IT (Δ {sign}{mag})")
-                        if is_unit_diff:
-                            reasons.append(f"Ubah Satuan IT: {i_rep['unit']} -> {c_rep['satuan']}")
-
-                        badge_parts = []
-                        if is_qty_diff:
-                            badge_parts.append("Qty")
+                            split_entries.append(("qty", "Selisih Qty", f"{verb} Qty {mag} di IT (Δ {sign}{mag})"))
                         if is_nilai_diff:
-                            badge_parts.append("Nilai")
+                            nilai_reasons = []
+                            if is_valuta_diff:
+                                nilai_reasons.append(f"Ubah Valuta IT: {i_valuta} -> {c_valuta}")
+                            if abs(delta_nilai) > tol_nilai and (c_info["nilai"] > 0 or i_info["nilai"] > 0):
+                                verb = "Tambah" if delta_nilai < 0 else "Kurangi"
+                                sign = "-" if delta_nilai < 0 else "+"
+                                mag = _format_number(abs(delta_nilai))
+                                nilai_reasons.append(f"{verb} Nilai {item_valuta} {mag} di IT (Δ {sign}{mag})")
+                            split_entries.append(("nilai", "Selisih Nilai", "; ".join(nilai_reasons)))
                         if is_unit_diff:
-                            badge_parts.append("Satuan")
-                        badge = "Beda Satuan" if badge_parts == ["Satuan"] else "Selisih " + " & ".join(badge_parts)
+                            split_entries.append(("satuan", "Beda Satuan", f"Ubah Satuan IT: {i_rep['unit']} -> {c_rep['satuan']}"))
 
-                        diff_fields = [
-                            name
-                            for name, active in (
-                                ("qty", is_qty_diff),
-                                ("nilai", is_nilai_diff),
-                                ("satuan", is_unit_diff),
-                            )
-                            if active
-                        ]
-                        perlu_diperbaiki_items.append({
-                            "kategori": "SELISIH_QTY_NILAI",
-                            "status_badge": badge,
-                            "doc_type": dtype,
-                            "nomor_aju": c_hdr["nomor_aju"],
-                            "nomor_daftar": c_hdr["nomor_daftar"],
-                            "tanggal_daftar": c_hdr["tanggal_daftar"],
-                            "kode_barang": c_rep["kode_barang"],
-                            "nama_barang": c_rep["nama_barang"] or i_rep["item_name"],
-                            "valuta": item_valuta,
-                            "valuta_it": i_valuta,
-                            "satuan_ceisa": c_rep["satuan"],
-                            "satuan_it": i_rep["unit"],
-                            "qty_ceisa": c_info["qty"],
-                            "qty_it": i_info["qty"],
-                            "delta_qty": delta_qty,
-                            "nilai_ceisa": c_info["nilai"],
-                            "nilai_it": i_info["nilai"],
-                            "delta_nilai": delta_nilai,
-                            "diff_fields": diff_fields,
-                            "rekomendasi": "; ".join(reasons),
-                        })
+                        for field_name, badge, rec_text in split_entries:
+                            perlu_diperbaiki_items.append({
+                                "kategori": "SELISIH_QTY_NILAI",
+                                "status_badge": badge,
+                                "doc_type": dtype,
+                                "nomor_aju": c_hdr["nomor_aju"],
+                                "nomor_daftar": c_hdr["nomor_daftar"],
+                                "tanggal_daftar": c_hdr["tanggal_daftar"],
+                                "kode_barang": c_rep["kode_barang"],
+                                "nama_barang": c_rep["nama_barang"] or i_rep["item_name"],
+                                "valuta": item_valuta,
+                                "valuta_it": i_valuta,
+                                "satuan_ceisa": c_rep["satuan"],
+                                "satuan_it": i_rep["unit"],
+                                "qty_ceisa": c_info["qty"],
+                                "qty_it": i_info["qty"],
+                                "delta_qty": delta_qty,
+                                "nilai_ceisa": c_info["nilai"],
+                                "nilai_it": i_info["nilai"],
+                                "delta_nilai": delta_nilai,
+                                "diff_fields": [field_name],
+                                "rekomendasi": rec_text,
+                            })
                     else:
                         matched_items.append({
                             "doc_type": dtype,

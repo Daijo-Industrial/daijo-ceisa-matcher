@@ -352,6 +352,66 @@ class ReconcileEngineTests(unittest.TestCase):
                 self.assertIn("'=CMD|", sheet2)
                 self.assertIn("'+1+1", sheet2)
 
+    def test_splits_multi_field_discrepancies_into_separate_rows(self):
+        from unittest.mock import patch
+
+        ceisa_headers = {
+            ("BC 4.0", "123456"): {
+                "nomor_aju": "AJU123",
+                "doc_type": "BC 4.0",
+                "nomor_daftar": "123456",
+                "tanggal_daftar": "2026-10-12",
+                "valuta": "IDR",
+                "entitas": "PT TEST",
+                "total_nilai_header": 100000.0,
+            }
+        }
+        ceisa_items = [{
+            "doc_type": "BC 4.0",
+            "nomor_daftar": "123456",
+            "kode_barang": "ITEM01",
+            "nama_barang": "Test Item",
+            "satuan": "PCS",
+            "qty": 10.0,
+            "nilai": 100000.0,
+        }]
+        it_items = [{
+            "doc_type": "BC 4.0",
+            "doc_no": "123456",
+            "doc_date": "2026-10-12",
+            "direction": "MASUK",
+            "entity": "PT TEST",
+            "bpb_no": "BPB-1",
+            "item_code": "ITEM01",
+            "item_name": "Test Item",
+            "unit": "KG",
+            "qty": 12.0,
+            "valuta": "IDR",
+            "nilai": 150000.0,
+        }]
+        with tempfile.TemporaryDirectory() as td:
+            c_path = os.path.join(td, "ceisa.xlsx")
+            i_path = os.path.join(td, "it.xls")
+            with open(c_path, "wb") as f:
+                f.write(b"ceisa")
+            with open(i_path, "wb") as f:
+                f.write(b"it")
+            with patch.object(re_eng, "parse_ceisa_file", return_value=(ceisa_headers, ceisa_items)), \
+                 patch.object(re_eng, "parse_xls_it_inventory", return_value=it_items):
+                res = re_eng.run_reconciliation([c_path], [i_path], direction="masuk")
+
+        diffs = res["perlu_diperbaiki_items"]
+        self.assertEqual(len(diffs), 3)
+        self.assertEqual(res["summary"]["perlu_diperbaiki_items_count"], 3)
+        self.assertEqual(
+            [(d["status_badge"], d["diff_fields"]) for d in diffs],
+            [
+                ("Selisih Qty", ["qty"]),
+                ("Selisih Nilai", ["nilai"]),
+                ("Beda Satuan", ["satuan"]),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
