@@ -651,7 +651,7 @@
     const tbody = document.querySelector('#tblDiscrepancy tbody');
     tbody.replaceChildren();
     if (rows.length === 0) {
-      renderEmptyRow(tbody, 6, 'Tidak ada selisih item.');
+      renderEmptyRow(tbody, 7, 'Tidak ada selisih item.');
       return;
     }
     rows.forEach((itm, i) => {
@@ -662,6 +662,10 @@
       const tr = el('tr', {},
         el('td', { className: 'num' }, globalIdx + 1),
         makeDocCell(itm.doc_type, itm.nomor_daftar, itm.tanggal_daftar),
+        el('td', {},
+          el('div', { className: 'cell-main' }, itm.entitas || '-'),
+          el('div', { className: 'cell-sub mono' }, itm.nomor_aju || '-')
+        ),
         el('td', {},
           el('div', { className: 'mono cell-main' }, itm.kode_barang || '-'),
           el('div', { className: 'cell-sub' }, itm.nama_barang || '-')

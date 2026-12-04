@@ -1090,6 +1090,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
         else:
             matched_doc_keys.add(key)
             i_items = it_docs[key]
+            doc_entitas = c_hdr.get("entitas") or it_headers.get(key, {}).get("entity") or "-"
 
             it_code_map = collections.defaultdict(lambda: {"qty": 0.0, "nilai": 0.0, "items": []})
             for itm in i_items:
@@ -1112,6 +1113,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "nomor_aju": c_hdr["nomor_aju"],
                         "nomor_daftar": c_hdr["nomor_daftar"],
                         "tanggal_daftar": c_hdr["tanggal_daftar"],
+                        "entitas": doc_entitas,
                         "kode_barang": rep_itm["kode_barang"],
                         "nama_barang": rep_itm["nama_barang"],
                         "valuta": c_hdr.get("valuta", "IDR"),
@@ -1135,6 +1137,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "nomor_aju": c_hdr["nomor_aju"],
                         "nomor_daftar": c_hdr["nomor_daftar"],
                         "tanggal_daftar": c_hdr["tanggal_daftar"],
+                        "entitas": doc_entitas,
                         "kode_barang": rep_itm["item_code"],
                         "nama_barang": rep_itm["item_name"],
                         "valuta": rep_itm.get("valuta") or c_hdr.get("valuta") or "IDR",
@@ -1193,6 +1196,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                                 "nomor_aju": c_hdr["nomor_aju"],
                                 "nomor_daftar": c_hdr["nomor_daftar"],
                                 "tanggal_daftar": c_hdr["tanggal_daftar"],
+                                "entitas": doc_entitas,
                                 "kode_barang": c_rep["kode_barang"],
                                 "nama_barang": c_rep["nama_barang"] or i_rep["item_name"],
                                 "valuta": item_valuta,
