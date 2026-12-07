@@ -591,6 +591,35 @@ class ReconcileEngineTests(unittest.TestCase):
                 wb = z.read("xl/workbook.xml").decode("utf-8")
                 self.assertIn("Beda_Tanggal", wb)
 
+    def test_entitas_priority_prefers_8_then_7_then_9_over_3(self):
+        raw = _build_xlsx({
+            "HEADER": [
+                ["NOMOR AJU", "KODE DOKUMEN", "NOMOR DAFTAR", "TANGGAL DAFTAR", "KODE VALUTA", "HARGA_PENYERAHAN"],
+                ["AJU01", "40", "111111", "2026-10-12", "IDR", 100000],
+                ["AJU02", "27", "222222", "2026-10-12", "IDR", 100000],
+            ],
+            "BARANG": [
+                ["NOMOR AJU", "KODE BARANG", "URAIAN", "KODE SATUAN", "JUMLAH SATUAN", "HARGA_PENYERAHAN"],
+                ["AJU01", "ITEM1", "Barang 1", "PCS", 10, 100000],
+                ["AJU02", "ITEM2", "Barang 2", "PCS", 10, 100000],
+            ],
+            "ENTITAS": [
+                ["NOMOR AJU", "KODE ENTITAS", "NAMA ENTITAS"],
+                ["AJU01", "7", "PT PEMASOK"],
+                ["AJU01", "3", "PT SENDIRI"],
+                ["AJU02", "8", "PT PENERIMA"],
+                ["AJU02", "7", "PT SENDIRI"],
+                ["AJU02", "3", "PT SENDIRI"],
+            ],
+        })
+        with tempfile.TemporaryDirectory() as td:
+            xlsx_path = os.path.join(td, "ceisa.xlsx")
+            with open(xlsx_path, "wb") as f:
+                f.write(raw)
+            hdrs, _ = re_eng.parse_ceisa_file(xlsx_path)
+            self.assertEqual(hdrs[("BC 4.0", "111111")]["entitas"], "PT PEMASOK")
+            self.assertEqual(hdrs[("BC 2.7", "222222")]["entitas"], "PT PENERIMA")
+
 
 if __name__ == "__main__":
     unittest.main()

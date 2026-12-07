@@ -315,16 +315,19 @@ def parse_ceisa_file(filepath, default_doc_type=""):
         barang_rows = read_sheet(sheet_targets.get("BARANG"))
         entitas_rows = read_sheet(sheet_targets.get("ENTITAS"))
 
-        # Map entitas (penerima / pemasok)
+        # Map entitas (penerima / pemasok): prioritaskan 8 > 7 > 9 > 3 > lainnya
+        entitas_priority = {"8": 4, "7": 3, "9": 2, "3": 1}
         entitas_by_aju = {}
+        entitas_rank_by_aju = {}
         for e in entitas_rows:
             aju = e.get("NOMOR AJU", "").strip()
             nama_ent = (e.get("NAMA") or e.get("NAMA ENTITAS") or "").strip()
             kode_ent = e.get("KODE ENTITAS", "").strip()
-            # Prioritaskan kode entitas penerima (3) atau pengirim/pemasok (7 / 8)
             if aju and nama_ent:
-                if aju not in entitas_by_aju or kode_ent in ["3", "7", "8"]:
+                rank = entitas_priority.get(kode_ent, 0)
+                if aju not in entitas_by_aju or rank > entitas_rank_by_aju[aju]:
                     entitas_by_aju[aju] = nama_ent
+                    entitas_rank_by_aju[aju] = rank
 
         # Headers indexed by (doc_type, norm_doc_no) and by nomor_aju
         headers_by_key = {}
