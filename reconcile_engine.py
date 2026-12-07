@@ -242,7 +242,7 @@ def _extract_xlsx_cell_value(cell_el: ET.Element, shared_strings: list[str], ns:
 # Parser CEISA (.xlsx)
 # -------------------------------------------------------------
 def _pick_entitas(candidates, dtype, direction=None):
-    """Pick the counterparty entity name based on document direction and KODE ENTITAS."""
+    """Pick the counterparty entity name based on document type, direction, and KODE ENTITAS."""
     if not candidates:
         return ""
     dir_norm = str(direction).strip().lower() if direction is not None else ""
@@ -253,11 +253,16 @@ def _pick_entitas(candidates, dtype, direction=None):
             dir_norm = "keluar"
 
     if dir_norm == "masuk":
-        priority = {"9": 4, "8": 3, "7": 2, "3": 1}
+        if dtype == "BC 2.7":
+            # Pada BC 2.7 Masuk, 3 adalah TPB asal (pemasok) dan 8 adalah TPB penerima (perusahaan sendiri)
+            priority = {"9": 4, "3": 3, "7": 2, "8": 1}
+        else:
+            # BC 2.3 menggunakan kode 5 (Pemasok) / 9 (Pengirim); BC 4.0 menggunakan kode 9 (Pengirim)
+            priority = {"5": 5, "9": 4, "8": 3, "7": 2, "3": 1}
     elif dir_norm == "keluar":
-        priority = {"8": 4, "7": 3, "9": 2, "3": 1}
+        priority = {"8": 5, "6": 4, "7": 3, "9": 2, "3": 1}
     else:
-        priority = {"8": 4, "9": 3, "7": 2, "3": 1}
+        priority = {"8": 5, "5": 4, "9": 3, "7": 2, "3": 1}
 
     best_name = ""
     best_rank = -1

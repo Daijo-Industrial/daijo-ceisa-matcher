@@ -597,21 +597,25 @@ class ReconcileEngineTests(unittest.TestCase):
                 ["NOMOR AJU", "KODE DOKUMEN", "NOMOR DAFTAR", "TANGGAL DAFTAR", "KODE VALUTA", "HARGA_PENYERAHAN"],
                 ["AJU01", "40", "111111", "2026-10-12", "IDR", 100000],
                 ["AJU02", "27", "222222", "2026-10-12", "IDR", 100000],
+                ["AJU03", "23", "333333", "2026-10-12", "USD", 1000],
             ],
             "BARANG": [
                 ["NOMOR AJU", "KODE BARANG", "URAIAN", "KODE SATUAN", "JUMLAH SATUAN", "HARGA_PENYERAHAN"],
                 ["AJU01", "ITEM1", "Barang 1", "PCS", 10, 100000],
                 ["AJU02", "ITEM2", "Barang 2", "PCS", 10, 100000],
+                ["AJU03", "ITEM3", "Barang 3", "PCS", 10, 1000],
             ],
             "ENTITAS": [
                 ["NOMOR AJU", "KODE ENTITAS", "NAMA ENTITAS"],
                 ["AJU01", "3", "PT SENDIRI"],
                 ["AJU01", "7", "PT SENDIRI"],
                 ["AJU01", "9", "PT PEMASOK MASUK"],
-                ["AJU02", "3", "PT SENDIRI"],
+                ["AJU02", "3", "PT TPB ASAL"],
                 ["AJU02", "7", "PT SENDIRI"],
                 ["AJU02", "8", "PT PENERIMA KELUAR"],
-                ["AJU02", "9", "PT LAIN"],
+                ["AJU03", "3", "PT SENDIRI"],
+                ["AJU03", "5", "SUPPLIER BC23"],
+                ["AJU03", "7", "PT SENDIRI"],
             ],
         })
         with tempfile.TemporaryDirectory() as td:
@@ -620,6 +624,9 @@ class ReconcileEngineTests(unittest.TestCase):
                 f.write(raw)
             hdrs_in, _ = re_eng.parse_ceisa_file(xlsx_path, direction="masuk")
             self.assertEqual(hdrs_in[("BC 4.0", "111111")]["entitas"], "PT PEMASOK MASUK")
+            self.assertEqual(hdrs_in[("BC 2.7", "222222")]["entitas"], "PT TPB ASAL")
+            self.assertEqual(hdrs_in[("BC 2.3", "333333")]["entitas"], "SUPPLIER BC23")
+
             hdrs_out, _ = re_eng.parse_ceisa_file(xlsx_path, direction="keluar")
             self.assertEqual(hdrs_out[("BC 2.7", "222222")]["entitas"], "PT PENERIMA KELUAR")
 
