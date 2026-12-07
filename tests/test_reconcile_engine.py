@@ -630,6 +630,16 @@ class ReconcileEngineTests(unittest.TestCase):
             hdrs_out, _ = re_eng.parse_ceisa_file(xlsx_path, direction="keluar")
             self.assertEqual(hdrs_out[("BC 2.7", "222222")]["entitas"], "PT PENERIMA KELUAR")
 
+    def test_item_code_with_and_without_dot_are_distinct(self):
+        self.assertNotEqual(
+            re_eng.normalize_item_code("ABC."),
+            re_eng.normalize_item_code("ABC"),
+        )
+        self.assertNotEqual(
+            re_eng.normalize_item_code("A.1"),
+            re_eng.normalize_item_code("A1"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

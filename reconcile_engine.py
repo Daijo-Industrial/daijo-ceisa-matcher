@@ -151,8 +151,7 @@ def normalize_doc_no(raw):
 
 # Normalisasi Kode Barang
 def normalize_item_code(raw):
-    s = _cell_to_str(raw).strip().upper()
-    return s.rstrip(".")
+    return _cell_to_str(raw).strip().upper()
 
 
 # Normalisasi Satuan
