@@ -241,7 +241,35 @@ def _extract_xlsx_cell_value(cell_el: ET.Element, shared_strings: list[str], ns:
 # -------------------------------------------------------------
 # Parser CEISA (.xlsx)
 # -------------------------------------------------------------
-def parse_ceisa_file(filepath, default_doc_type=""):
+def _pick_entitas(candidates, dtype, direction=None):
+    """Pick the counterparty entity name based on document direction and KODE ENTITAS."""
+    if not candidates:
+        return ""
+    dir_norm = str(direction).strip().lower() if direction is not None else ""
+    if dir_norm not in ("masuk", "keluar"):
+        if dtype in ("BC 4.0", "BC 2.3"):
+            dir_norm = "masuk"
+        elif dtype in ("BC 4.1", "BC 3.0", "BC 2.5"):
+            dir_norm = "keluar"
+
+    if dir_norm == "masuk":
+        priority = {"9": 4, "8": 3, "7": 2, "3": 1}
+    elif dir_norm == "keluar":
+        priority = {"8": 4, "7": 3, "9": 2, "3": 1}
+    else:
+        priority = {"8": 4, "9": 3, "7": 2, "3": 1}
+
+    best_name = ""
+    best_rank = -1
+    for kode_ent, nama_ent in candidates:
+        rank = priority.get(kode_ent, 0)
+        if rank > best_rank:
+            best_rank = rank
+            best_name = nama_ent
+    return best_name
+
+
+def parse_ceisa_file(filepath, default_doc_type="", direction=None):
     if not os.path.exists(filepath):
         return {}, []
     if not zipfile.is_zipfile(filepath):
@@ -315,19 +343,14 @@ def parse_ceisa_file(filepath, default_doc_type=""):
         barang_rows = read_sheet(sheet_targets.get("BARANG"))
         entitas_rows = read_sheet(sheet_targets.get("ENTITAS"))
 
-        # Map entitas (penerima / pemasok): prioritaskan 8 > 7 > 9 > 3 > lainnya
-        entitas_priority = {"8": 4, "7": 3, "9": 2, "3": 1}
-        entitas_by_aju = {}
-        entitas_rank_by_aju = {}
+        # Kumpulkan kandidat entitas per NOMOR AJU; pemilihan prioritas dilakukan per arah dokumen
+        entitas_candidates_by_aju = collections.defaultdict(list)
         for e in entitas_rows:
             aju = e.get("NOMOR AJU", "").strip()
             nama_ent = (e.get("NAMA") or e.get("NAMA ENTITAS") or "").strip()
             kode_ent = e.get("KODE ENTITAS", "").strip()
             if aju and nama_ent:
-                rank = entitas_priority.get(kode_ent, 0)
-                if aju not in entitas_by_aju or rank > entitas_rank_by_aju[aju]:
-                    entitas_by_aju[aju] = nama_ent
-                    entitas_rank_by_aju[aju] = rank
+                entitas_candidates_by_aju[aju].append((kode_ent, nama_ent))
 
         # Headers indexed by (doc_type, norm_doc_no) and by nomor_aju
         headers_by_key = {}
@@ -376,7 +399,7 @@ def parse_ceisa_file(filepath, default_doc_type=""):
                 "tanggal_daftar": tgl_daftar,
                 "valuta": valuta,
                 "nilai_total": nilai_total,
-                "entitas": entitas_by_aju.get(aju, ""),
+                "entitas": _pick_entitas(entitas_candidates_by_aju.get(aju, []), dtype, direction=direction),
                 "kantor": h.get("KODE KANTOR", ""),
                 "tujuan": h.get("KODE TUJUAN PENGIRIMAN", ""),
             }
@@ -989,7 +1012,7 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
             continue
         seen_ceisa_hashes.add(file_hash)
 
-        hdrs, itms = parse_ceisa_file(path, dtype)
+        hdrs, itms = parse_ceisa_file(path, dtype, direction=direction)
         file_types = {dt for (dt, _) in hdrs.keys()}
         if allowed_ceisa_types is not None:
             disallowed = sorted(dt for dt in file_types if dt not in allowed_ceisa_types)
