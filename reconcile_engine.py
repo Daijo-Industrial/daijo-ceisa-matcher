@@ -28,8 +28,9 @@ _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
 def _normalize_desc(text):
-    """Normalize item description for comparison (collapse whitespace, uppercase)."""
-    return _MULTI_SPACE_RE.sub(" ", str(text or "")).strip().upper()
+    """Normalize item description for comparison (ignore double quotes, collapse whitespace, uppercase)."""
+    cleaned = str(text or "").replace('"', "")
+    return _MULTI_SPACE_RE.sub(" ", cleaned).strip().upper()
 
 MAX_XLSX_MEMBER_BYTES = 50 * 1024 * 1024   # 50 MB per uncompressed XML entry
 MAX_XLSX_TOTAL_BYTES = 200 * 1024 * 1024   # 200 MB total uncompressed XML budget

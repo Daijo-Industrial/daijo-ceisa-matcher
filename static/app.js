@@ -436,8 +436,8 @@
     if (
       itm.nama_barang_ceisa &&
       itm.nama_barang_it &&
-      itm.nama_barang_ceisa.trim().replace(/\s+/g, ' ').toUpperCase() !==
-      itm.nama_barang_it.trim().replace(/\s+/g, ' ').toUpperCase()
+      itm.nama_barang_ceisa.replace(/"/g, '').trim().replace(/\s+/g, ' ').toUpperCase() !==
+      itm.nama_barang_it.replace(/"/g, '').trim().replace(/\s+/g, ' ').toUpperCase()
     ) {
       fields.push('uraian');
     }

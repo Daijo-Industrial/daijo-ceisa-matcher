@@ -431,7 +431,7 @@ class ReconcileEngineTests(unittest.TestCase):
                 "doc_type": "BC 4.0",
                 "nomor_daftar": "123456",
                 "kode_barang": "SAME01",
-                "nama_barang": "  BOLT   M4X10  ",
+                "nama_barang": '  BOLT   M4X10"  ',
                 "satuan": "PCS",
                 "qty": 10.0,
                 "nilai": 100000.0,
