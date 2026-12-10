@@ -1175,6 +1175,8 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "entitas": doc_entitas,
                         "kode_barang": rep_itm["kode_barang"],
                         "nama_barang": rep_itm["nama_barang"],
+                        "nama_barang_ceisa": rep_itm["nama_barang"],
+                        "nama_barang_it": "-",
                         "valuta": c_hdr.get("valuta", "IDR"),
                         "satuan_ceisa": rep_itm["satuan"],
                         "satuan_it": "-",
@@ -1199,6 +1201,8 @@ def run_reconciliation(ceisa_files, it_files, direction=None):
                         "entitas": doc_entitas,
                         "kode_barang": rep_itm["item_code"],
                         "nama_barang": rep_itm["item_name"],
+                        "nama_barang_ceisa": "-",
+                        "nama_barang_it": rep_itm["item_name"],
                         "valuta": rep_itm.get("valuta") or c_hdr.get("valuta") or "IDR",
                         "satuan_ceisa": "-",
                         "satuan_it": rep_itm["unit"],
@@ -1427,7 +1431,14 @@ def export_reconciliation_xlsx(results, output_path):
     sheets["Perlu_Ditambah"] = p_rows
 
     fix_rows = [
-        ["NO", "JENIS DOK", "NOMOR DAFTAR", "TGL DAFTAR", "NOMOR AJU", "KODE BARANG", "URAIAN / NAMA BARANG", "STATUS", "SATUAN CEISA", "SATUAN IT", "QTY CEISA", "QTY IT INVENTORY", "SELISIH QTY (DELTA)", "VALUTA", "NILAI CEISA", "NILAI IT INVENTORY", "SELISIH NILAI (DELTA)", "REKOMENDASI"]
+        [
+            "NO", "JENIS DOK", "NOMOR DAFTAR", "TGL DAFTAR", "NOMOR AJU",
+            "PEMASOK / PENERIMA", "KODE BARANG", "URAIAN / NAMA BARANG", "STATUS",
+            "URAIAN CEISA", "URAIAN IT INVENTORY",
+            "SATUAN CEISA", "SATUAN IT", "QTY CEISA", "QTY IT INVENTORY",
+            "SELISIH QTY (DELTA)", "VALUTA", "NILAI CEISA", "NILAI IT INVENTORY",
+            "SELISIH NILAI (DELTA)",
+        ]
     ]
     for idx, itm in enumerate(results["perlu_diperbaiki_items"], 1):
         fix_rows.append([
@@ -1436,9 +1447,12 @@ def export_reconciliation_xlsx(results, output_path):
             itm["nomor_daftar"],
             itm["tanggal_daftar"],
             itm["nomor_aju"],
+            itm.get("entitas", "-"),
             itm["kode_barang"],
             itm["nama_barang"],
             itm["status_badge"],
+            itm.get("nama_barang_ceisa", "-"),
+            itm.get("nama_barang_it", "-"),
             itm["satuan_ceisa"],
             itm["satuan_it"],
             itm["qty_ceisa"],
@@ -1448,7 +1462,6 @@ def export_reconciliation_xlsx(results, output_path):
             itm["nilai_ceisa"],
             itm["nilai_it"],
             itm["delta_nilai"],
-            itm["rekomendasi"],
         ])
     sheets["Selisih_Item_Qty_Nilai"] = fix_rows
 

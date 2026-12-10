@@ -495,6 +495,20 @@ class ReconcileEngineTests(unittest.TestCase):
         self.assertEqual(diffs[0]["nama_barang_ceisa"], "BOLT M4X10")
         self.assertEqual(diffs[0]["nama_barang_it"], "NUT M4")
 
+        with tempfile.TemporaryDirectory() as td:
+            out_xlsx = os.path.join(td, "out.xlsx")
+            re_eng.export_reconciliation_xlsx(res, out_xlsx)
+            with zipfile.ZipFile(out_xlsx) as z:
+                sheet3 = z.read("xl/worksheets/sheet3.xml").decode("utf-8")
+                ET.fromstring(sheet3)
+                self.assertIn("PEMASOK / PENERIMA", sheet3)
+                self.assertIn("URAIAN CEISA", sheet3)
+                self.assertIn("URAIAN IT INVENTORY", sheet3)
+                self.assertIn("PT TEST", sheet3)
+                self.assertIn("BOLT M4X10", sheet3)
+                self.assertIn("NUT M4", sheet3)
+                self.assertNotIn("REKOMENDASI", sheet3)
+
     def test_date_mismatch_emits_beda_tanggal_docs_only_when_both_non_empty(self):
         from unittest.mock import patch
 

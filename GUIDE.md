@@ -103,7 +103,7 @@ Menampilkan dokumen yang nomor daftarnya **sudah cocok** antara CEISA dan IT Inv
 Klik tombol **Ekspor Excel** di kanan atas halaman hasil untuk mengunduh file `.xlsx` yang berisi 6 sheet:
 1. `Ringkasan` — statistik ringkas batch rekonsiliasi.
 2. `Perlu_Ditambah` — daftar dokumen dari tab **Tidak ada di IT Inventory**.
-3. `Selisih_Item_Qty_Nilai` — daftar ketidaksesuaian item dari tab **Selisih Item** beserta kolom rekomendasi.
+3. `Selisih_Item_Qty_Nilai` — daftar ketidaksesuaian item dari tab **Selisih Item** (termasuk `PEMASOK / PENERIMA`, `URAIAN CEISA`, dan `URAIAN IT INVENTORY`).
 4. `Menunggu_File_CEISA` — daftar dokumen dari tab **Menunggu file CEISA**.
 5. `Dokumen_IT_Tidak_Ada_CEISA` — daftar dokumen dari tab **Tidak Ada di CEISA**.
 6. `Beda_Tanggal` — daftar dokumen dari tab **Beda Tanggal**.
